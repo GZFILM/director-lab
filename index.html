@@ -184,7 +184,7 @@ main.gate{padding:0;display:flex;flex-direction:column;max-width:none}
 .pan{background:rgba(5,5,6,.9)}
 .side{height:calc(var(--sh,360px) - 24px)}
 #cRec{top:28px;left:42px}#cNum{top:26px;right:42px}#cTxt{right:34px;bottom:24px}#cPic{left:30px;bottom:26px}
-body:has(#cam:not([hidden])) #toast{bottom:auto;top:calc(var(--st) + 24px)}
+body:has(#cam:not([hidden])) #toast{bottom:auto;top:calc(var(--st) + 62px)}
 </style>
 </head>
 <body>
@@ -197,7 +197,7 @@ body:has(#cam:not([hidden])) #toast{bottom:auto;top:calc(var(--st) + 24px)}
 <div id="toast" role="status"></div>
 <div id="splash"><div class="logo">DIRECTOR<em style="font-style:normal;color:var(--a)">LAB</em></div><div class="tag">30 SECONDS. YOUR FILM.</div></div>
 <script>
-const VERSION="0.1.1",APP_DATE="14/12/2026";
+const VERSION="0.2",APP_DATE="14/12/2026";
 /* ============ STORYBOARD: every shot is drawn here, 1600×900, no pictures to load ============ */
 const A="#F0A94C",C="#FFF6EC",R="#E5392B",INK="#0B0D10",SKIN="#c98f63",SKIN2="#a56f49";
 const G=(x,y,s,g,r)=>`<g transform="translate(${x} ${y}) scale(${s})${r?` rotate(${r})`:""}">${g}</g>`;
@@ -214,10 +214,24 @@ const KIT=`<rect width="1600" height="900" fill="#2f7a78"/><rect y="690" width="
 const TABLE=`<rect x="640" y="548" width="330" height="22" rx="8" fill="#f2c79a"/><path d="M670 570V790M940 570V790" stroke="#c08a5c" stroke-width="18"/><path d="M745 548L770 530H880L860 548Z" fill="${C}"/>`;
 const chair=(x,y,f)=>G(x,y,1,`<g transform="scale(${f} 1)" fill="#7b3f2a"><rect x="-86" y="-16" width="172" height="20" rx="6"/><rect x="-86" y="-200" width="18" height="352" rx="6"/><rect x="66" y="0" width="18" height="152" rx="6"/><rect x="-86" y="-196" width="18" height="60"/></g>`);
 const plant=(x,y,s)=>G(x,y,s,`<g fill="#7ecb5a">${[-62,-34,-8,20,46,70].map((r,i)=>`<path d="M0 -84Q${-34-i%2*8} -170 0 ${-262+Math.abs(r)*.7}Q${34+i%2*8} -170 0 -84Z" transform="rotate(${r} 0 -84)" fill="${i%2?"#7ecb5a":"#4fa14a"}"/>`).join("")}</g><path d="M-58 -96H58L44 0H-44Z" fill="#d8573f"/><rect x="-66" y="-110" width="132" height="26" rx="6" fill="#ef7a5c"/>`);
-const tub=(x,y,s)=>G(x,y,s,`<path d="M-130 -70H130L104 20H-104Z" fill="${A}"/><rect x="-142" y="-84" width="284" height="22" rx="11" fill="#ffd08a"/>`);
 const XX=(x,y)=>`<path d="M${x-50} ${y-50}L${x+50} ${y+50}M${x+50} ${y-50}L${x-50} ${y+50}" stroke="#1c4f9c" stroke-width="20" stroke-linecap="round"/>`,OO=(x,y)=>`<circle cx="${x}" cy="${y}" r="54" fill="none" stroke="${R}" stroke-width="19"/>`;
 const PAGE=`<rect width="1600" height="900" fill="#d9a06c"/><g stroke="#c48a57" stroke-width="5"><path d="M0 190H1600M0 420H1600M0 660H1600"/></g><g transform="rotate(-2 800 450)"><rect x="440" y="30" width="720" height="840" fill="${C}"/><path d="M700 150V750M900 150V750M500 350H1100M500 550H1100" stroke="#3a3a3a" stroke-width="12" stroke-linecap="round"/>${XX(600,250)}${XX(800,650)}${OO(1000,250)}${OO(1000,450)}`;
 const pen=(x,y,r)=>G(x,y,1,`<rect x="-150" y="-13" width="270" height="26" rx="10" fill="#15181c"/><path d="M120 -13L158 0L120 13Z" fill="#8d949c"/><rect x="-150" y="-13" width="34" height="26" rx="10" fill="${R}"/>`,r);
+const glass=(x,y,s,r)=>G(x,y,s,`<path d="M-30 -86H30L23 0H-23Z" fill="#e9fbff" opacity=".55"/><path d="M-27 -58H27L23 0H-23Z" fill="#6cc4e8"/><path d="M-30 -86L-23 0H23L30 -86" fill="none" stroke="#fff" stroke-width="5"/>`,r);
+const leaf=(x,y,s,r)=>G(x,y,s,`<path d="M-80 0Q-20 -62 84 0Q-20 62 -80 0Z" fill="#4fa14a"/><path d="M-104 0H60" stroke="#2c6b32" stroke-width="7" stroke-linecap="round"/>`,r);
+const TOP=`<rect width="1600" height="900" fill="#d9a06c"/><g stroke="#c48a57" stroke-width="5"><path d="M0 190H1600M0 420H1600M0 660H1600"/></g>`;
+/* a full sudoku: the plant writes in red, like its circles */
+const SUDOKU=`<g transform="rotate(2 820 450)"><rect x="450" y="70" width="740" height="760" fill="#efe9dc"/>${[...Array(81)].map((_,k)=>{const r=k/9|0,c=k%9,n=(r*3+(r/3|0)+c)%9+1;return `<text x="${540+c*70}" y="${191+r*70}" font-family="Arial,sans-serif" font-weight="700" font-size="48" text-anchor="middle" fill="${(k*7+r)%5<2?"#333":R}">${n}</text>`}).join("")}<path d="${[...Array(10)].map((_,i)=>`M505 ${139+i*70}H1135M${505+i*70} 139V769`).join("")}" stroke="#777" stroke-width="3"/><path d="${[0,3,6,9].map(i=>`M505 ${139+i*70}H1135M${505+i*70} 139V769`).join("")}" stroke="#222" stroke-width="9" stroke-linecap="square"/></g>`;
+/* comedy: fishing in the laundry */
+const LAU=`<rect width="1600" height="900" fill="#e58a6b"/><rect y="700" width="1600" height="200" fill="#8c4038"/><ellipse cx="800" cy="806" rx="640" ry="58" fill="#f3c9a4" opacity=".35"/><rect x="180" y="110" width="250" height="300" rx="8" fill="#f9d3b4"/><path d="M220 360L300 240L350 310L380 270L400 360Z" fill="#c9674f"/>`;
+const T1="#1d7f86",T2="#12595f";
+const sock=(x,y,s,r)=>G(x,y,s,`<path d="M-42 -150H42V10Q44 34 84 44Q128 56 122 92Q118 112 92 112H-6Q-42 110 -42 70Z" fill="${T1}"/><path d="M-42 -150H42V-112H-42ZM-42 -80H42V-52H-42ZM-42 -22H42V6H-42Z" fill="${C}"/><path d="M92 112Q122 110 122 88Q122 60 88 48Q70 78 92 112Z" fill="${T2}"/>`,r);
+const pin=(x,y,s,r)=>G(x,y,s,`<path d="M-15 -60H-3V60H-19ZM15 -60H3V60H19Z" fill="#f2c063"/><path d="M-15 -60H-3V60H-19Z" fill="#d99a3a"/><rect x="-22" y="-14" width="44" height="12" rx="5" fill="#6d737c"/>`,r);
+const basket=(x,y,s)=>G(x,y,s,`<path d="M-150 -170Q-120 -260 -40 -226Q10 -290 70 -228Q140 -240 150 -170Z" fill="${C}"/><path d="M-60 -170Q-20 -250 50 -206L70 -170Z" fill="#6f86b8"/><path d="M60 -170Q90 -236 140 -196L150 -170Z" fill="${A}"/><path d="M-176 -176H176L146 40H-146Z" fill="#f0d3a2"/><path d="M-168 -120H168M-160 -64H160M-152 -8H152M-100 -170L-86 40M-30 -170L-26 40M40 -170L34 40M108 -170L94 40" stroke="#c79a5f" stroke-width="9"/><rect x="-186" y="-190" width="372" height="28" rx="14" fill="#d9ae6f"/>`);
+/* sitting, two legs apart: one = the sock is still on */
+const fisher=(x,y,s,one,arm)=>{const foot=(fx,on)=>`<path d="M${fx-15} -6V30Q${fx-15} 50 ${fx+4} 50H${fx+56}Q${fx+64} 32 ${fx+40} 24L${fx+15} 14V-6Z" fill="${on?T1:SKIN}"/>${on?`<rect x="${fx-17}" y="-28" width="34" height="18" fill="${C}"/><rect x="${fx-16}" y="-10" width="32" height="18" fill="${T1}"/>`:""}`;return G(x,y,s,`<g fill="none" stroke="#06080b" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"><path d="M-4 -42L104 -50L106 -30M0 -38L176 -56L196 -30"/></g><path d="M91 -46H121V-6H91ZM181 -46H211V-6H181Z" fill="${SKIN}"/>${foot(106,false)}${foot(196,one)}<g fill="#06080b"><circle cy="-196" r="34"/><path d="M-38 -150Q0 -172 38 -150L46 -24H-46Z"/></g><path d="${arm}" fill="none" stroke="#06080b" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>`)};
+const stool=(x,y)=>`<g fill="#5d2a26"><rect x="${x-90}" y="${y}" width="180" height="22" rx="8"/><path d="M${x-74} ${y+20}H${x-50}L${x-60} ${y+130}H${x-84}ZM${x+50} ${y+20}H${x+74}L${x+84} ${y+130}H${x+60}Z"/></g>`;
+const broom=(x1,y1,x2,y2,w)=>`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="#f7dcae" stroke-width="${w}" stroke-linecap="round"/>`;
 /* quiet drama: a room at dusk, one big sheet */
 const ROOM=`<defs><linearGradient id="w" x2="1" y2="0"><stop stop-color="#33405c"/><stop offset="1" stop-color="#7d7390"/></linearGradient></defs><rect width="1600" height="900" fill="url(#w)"/><rect y="700" width="1600" height="200" fill="#262c40"/><rect x="1130" y="120" width="250" height="330" fill="#ffd9a0"/><path d="M1255 120V450M1130 285H1380" stroke="#4b4663" stroke-width="12"/><path d="M1130 700L980 900H1480L1380 700Z" fill="#ffd9a0" opacity=".16"/>`;
 const DOOR=`<path d="M0 0H210V900H0Z" fill="#0c0e15"/><path d="M210 0H236V900H210Z" fill="#8c6a55"/>`;
@@ -231,13 +245,20 @@ box:[
   `${ARM}${SLEEVE}<path d="M800 528L840 776M910 504L950 752" stroke="#b0764d" stroke-width="10"/>`,
   `<rect width="1600" height="900" fill="#b9805a"/><rect width="1600" height="130" fill="#120d0b"/><rect y="770" width="1600" height="130" fill="#120d0b"/>${[480,1120].map(x=>`<path d="M${x-210} 460Q${x} 270 ${x+210} 460Q${x} 640 ${x-210} 460Z" fill="${C}"/><circle cx="${x+62}" cy="468" r="92" fill="#3d2a1c"/><circle cx="${x+62}" cy="468" r="42" fill="#080605"/><circle cx="${x+88}" cy="436" r="17" fill="#fff"/><path d="M${x-210} 320Q${x} 220 ${x+210} 300" stroke="#1a100b" stroke-width="32" fill="none" stroke-linecap="round"/>`).join("")}`,
   `${NIGHT}${bench(860,690)}${boxy(1040,672,1)}`],
+bait:[
+  `${LAU}${stool(470,650)}${fisher(470,690,1.5,true,"M10 -138L44 -84L92 -62")}${basket(1130,760,1.1)}`,
+  `<rect width="1600" height="900" fill="#e58a6b"/><rect y="640" width="1600" height="260" fill="#8c4038"/><ellipse cx="420" cy="838" rx="520" ry="26" fill="#6d2f29"/><path d="M-20 610L440 590Q540 580 570 480Q580 396 634 392Q700 392 700 470L690 760Q684 830 610 832L470 806L-20 820Z" fill="${SKIN}"/><g fill="${SKIN}" stroke="${SKIN2}" stroke-width="5"><circle cx="604" cy="436" r="27"/><circle cx="622" cy="408" r="31"/><circle cx="656" cy="392" r="42"/></g><path d="M590 470Q640 500 690 462" fill="none" stroke="${SKIN}" stroke-width="30"/><path d="M-20 590L250 580V836L-20 846Z" fill="#06080b"/><path d="M1060 -10V150" stroke="${C}" stroke-width="8"/>${sock(1060,440,1.9,4)}${pin(1060,170,1.5)}<path d="M1620 40L1300 110Q1150 130 1090 170Q1080 215 1150 212L1260 220L1620 260Z" fill="${SKIN}"/><path d="M1620 20L1400 70V250L1620 290Z" fill="#06080b"/>`,
+  `${LAU}${broom(560,650,1250,130,20)}${G(480,830,2.3,'<g fill="#06080b"><circle cy="-196" r="34"/><path d="M-38 -150Q0 -172 38 -150L50 40H-50Z"/></g><path d="M16 -130L58 -76L92 -108M-12 -126L20 -60L60 -84" fill="none" stroke="#06080b" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>')}<path d="M1250 130V390" stroke="${C}" stroke-width="6"/>${sock(1250,520,1)}${pin(1250,382,.8)}${basket(1250,900,1.45)}`,
+  `<rect width="1600" height="900" fill="#8c4038"/>${basket(1180,1010,2.5)}<path d="M-40 560L420 520Q640 470 820 500Q900 520 880 570Q980 560 984 600Q980 640 900 640Q960 660 930 694Q880 720 780 710Q600 770 420 740L-40 830Z" fill="${SKIN}"/><path d="M-40 540L250 515V765L-40 850Z" fill="#06080b"/>${G(700,548,.82,sock(0,0,1,-14).replaceAll(T1,R).replaceAll(T2,"#9c2219"))}`,
+  `<rect width="1600" height="900" fill="#e58a6b"/><rect y="760" width="1600" height="140" fill="#8c4038"/>${basket(800,1050,3.1)}<path d="M1010 -20L896 330" stroke="${C}" stroke-width="12"/><g fill="none" stroke="${C}" stroke-width="12" stroke-linecap="round"><path d="M640 330Q600 280 610 220M560 400Q500 360 490 300M1080 330Q1120 280 1112 220M1160 400Q1220 360 1230 300"/></g>`,
+  `${LAU}${stool(470,650)}${broom(590,590,1130,130,14)}${fisher(470,690,1.5,false,"M10 -138L48 -84L96 -78")}<path d="M1130 130V360" stroke="${C}" stroke-width="5"/>${pin(1130,390,.75)}${basket(1130,760,1.1)}`],
 turn:[
-  `${KIT}${chair(500,640,1)}${sit(500,632,1.25)}${chair(1110,640,-1)}${TABLE}${plant(1110,626,1.15)}`,
+  `${KIT}${chair(500,640,1)}${sit(500,632,1.25)}${chair(1110,640,-1)}${TABLE}${glass(920,548,.8)}${plant(1110,626,1.15)}`,
   `${PAGE}${XX(600,450)}</g>${pen(1270,560,-72)}<path d="M-40 900V690Q160 520 330 560L560 640Q620 680 560 720L420 730Q330 800 260 900Z" fill="${SKIN}"/><path d="M-40 900V700L130 600L250 900Z" fill="#06080b"/>`,
   `<rect width="1600" height="900" fill="#2f7a78"/><rect x="1120" y="60" width="380" height="330" rx="8" fill="#bfe3dc" opacity=".6"/><rect y="800" width="1600" height="100" fill="#7b3f2a"/>${plant(800,830,2.9)}`,
-  `${PAGE}${XX(600,450)}${OO(1000,650)}<path d="M1000 140V760" stroke="${R}" stroke-width="16" stroke-linecap="round"/></g>${pen(1300,470,-38)}`,
-  `<rect width="1600" height="900" fill="#173f42"/><rect width="1600" height="330" fill="#2f7a78"/><ellipse cx="800" cy="800" rx="520" ry="46" fill="#0d2a2d"/><path d="M280 520Q800 400 1320 520L1290 560Q800 450 310 560Z" fill="#c8812f"/><path d="M610 -20H740L735 640Q735 660 715 660H640Q610 660 615 620Z" fill="${SKIN}"/><path d="M880 -20H1010L990 400Q1010 440 1070 462Q1090 480 1060 492H900Q880 490 884 460Z" fill="${SKIN2}"/><path d="M596 -20H752V190H596ZM866 -20H1022V190H866Z" fill="#06080b"/><path d="M280 520Q800 650 1320 520L1220 800Q800 880 380 800Z" fill="${A}"/><path d="M280 520Q800 650 1320 520" fill="none" stroke="#ffd08a" stroke-width="22"/>`,
-  `${KIT}${chair(500,640,1)}${plant(500,626,1.15)}${TABLE}${stand(1130,770,1.18,"M-50 -300L-112 -330L-128 -430M50 -300L112 -340L124 -440")}${tub(1130,786,1)}`],
+  `${PAGE}${XX(600,450)}${OO(1000,650)}<path d="M1000 140V760" stroke="${R}" stroke-width="16" stroke-linecap="round"/></g>${pen(1300,470,-38)}${leaf(1340,690,.9,24)}`,
+  `<rect width="1600" height="900" fill="#2f7a78"/><rect x="90" y="60" width="330" height="300" rx="8" fill="#bfe3dc" opacity=".6"/><rect y="820" width="1600" height="80" fill="#7b3f2a"/>${plant(1080,850,2.5)}<path d="M905 330Q960 350 965 470V600" fill="none" stroke="#9adcf5" stroke-width="20" stroke-linecap="round"/>${glass(800,310,2,72)}<path d="M-40 330L560 270Q660 190 790 214Q850 236 806 268Q880 282 846 314Q880 342 826 360Q740 410 600 392L-40 520Z" fill="${SKIN}"/><path d="M-40 310L400 290V450L-40 540Z" fill="#06080b"/>`,
+  `${TOP}${SUDOKU}${pen(1300,470,-38)}${leaf(1340,690,.9,24)}<g transform="rotate(-9 200 600)"><rect x="-120" y="330" width="450" height="520" fill="${C}" stroke="#d8cbb5" stroke-width="4"/><path d="M50 400V780M180 400V780M-60 520H290M-60 660H290" stroke="#3a3a3a" stroke-width="9" stroke-linecap="round"/></g><path d="M-40 900V780Q60 700 190 720L300 735Q345 755 300 785L210 800Q170 860 120 900Z" fill="${SKIN}"/><path d="M-40 900V770L70 735L140 900Z" fill="#06080b"/>`],
 sheet:[
   `${ROOM}<path d="M640 330Q800 270 980 320L1090 760Q980 700 900 790Q780 720 690 800Q600 760 520 800Z" fill="${SH}"/><path d="M760 320L720 770M880 320L930 740" stroke="${SH2}" stroke-width="10" fill="none"/>${stand(810,780,1.3,"M-50 -300L-128 -334M50 -300L128 -340").replace(/<path d="M-56[^>]*>/,"")}${DOOR}`,
   `${QBG}<path d="M560 250Q700 330 760 420L1130 900H420Q470 560 560 250Z" fill="${SH}"/><path d="M640 360L560 900M740 460L860 900" stroke="${SH2}" stroke-width="12" fill="none"/><path d="M980 560Q1060 640 1010 760L1130 900H900Z" fill="${SH2}"/><path d="M-20 130L420 170Q560 190 600 260Q600 320 520 320L-20 330Z" fill="${SKIN}"/><path d="M1620 180L1180 220Q1040 240 1000 310Q990 360 1060 366L1120 350L1620 390Z" fill="${SKIN}"/><path d="M-20 110L230 135V340L-20 350ZM1620 160L1380 185V380L1620 410Z" fill="#0c0e15"/>`,
@@ -264,16 +285,16 @@ const FILMS=[
   {s:"השרוול עולה שוב. אין שעון.",d:"אותו פריים כמו שוט 2.",t:"אותה יד, אותה תנועה, אותו קצב. רק השעון חסר, ולכן רואים את זה מיד.",same:2},
   {s:"העיניים עוברות לאט מהיד אל הקופסה.",d:"אקסטרים קלוז אפ על העיניים, סטטי.",t:"לא לשחק פחד. רק המבט זז, ובסוף הוא נעצר על הקופסה."},
   {s:"הספסל ריק. הקופסה סגורה.",d:"אותו פריים כמו שוט 1.",t:"הקופסה בדיוק במקום והמכסה סגור. קודם היא לקחה שעון. הקהל ישלים לבד.",same:1}]},
-{id:"turn",name:"התור שלך",genre:"קומדיה",hook:"איקס עיגול נגד יריב שלא ממצמץ.",music:"comedy",
- props:"צמח בעציץ, דף ועט, שולחן, שני כיסאות, גיגית רחבה",place:"מטבח או סלון",people:"מספיק אדם אחד, עם משהו יציב לטלפון",
- prep:"מציירים מראש לוח עם שני איקסים, ושני עיגולים באותו טור. את העיגול המנצח מוסיפים אחרי שוט 3.",
- insp:["פנים שלא זזות","באסטר קיטון הצחיק אולמות שלמים בלי לחייך פעם אחת. משחקים את זה ברצינות גמורה, והצמח יעשה את השאר."],
- shots:[{s:"משחק איקס עיגול. היריב הוא צמח.",d:"לונג שוט סטטי מהצד, השולחן במרכז.",t:"הצמח על כיסא, בגובה הפנים. אם הוא קטן, מגביהים אותו על ספרים. משאירים מקום מעל הראש לשוט 6."},
-  {s:"יד מציירת איקס ומניחה את העט.",d:"קלוז אפ מלמעלה על הדף, סטטי.",t:"מניחים את העט בצד של הצמח. ככה הקהל מבין שעכשיו התור שלו."},
-  {s:"הצמח חושב.",d:"קלוז אפ סטטי על הצמח, בגובה העלים.",t:"שום דבר לא זז. חמש שניות של כלום הן הבדיחה."},
-  {s:"שלושה עיגולים בטור. הצמח ניצח.",d:"אותו פריים כמו שוט 2.",t:"לפני השוט מוסיפים עיגול וקו ניצחון, ומזיזים קצת את העט. אין יד בפריים.",same:2},
-  {s:"רגליים יחפות נכנסות לגיגית ריקה.",d:"קלוז אפ סטטי נמוך, בגובה הרצפה.",t:"גיגית יציבה על רצפה יבשה. עוד לא מגלים למה. זה יגיע בשוט הבא."},
-  {s:"הצמח בכיסא של המנצח. הדמות בגיגית, כמו צמח.",d:"אותו פריים כמו שוט 1.",t:"הם התחלפו: הצמח בכיסא של הדמות, והגיגית במקום הכיסא שלו. ידיים כמו ענפים, ולא זזים.",same:1}]},
+{id:"bait",name:"הפיתיון",genre:"קומדיה",hook:"נשארה גרב אחת. השנייה איפשהו בסל הכביסה.",music:"comedy",
+ props:"סל כביסה מלא, מטאטא, חוט, אטב, גרב צבעונית, גרב קטנטנה של ילד או של בובה",place:"סלון או חדר שינה",people:"מספיק אדם אחד, עם משהו יציב לטלפון",
+ prep:"קושרים מראש את האטב לחוט, ואת החוט למטאטא. לפני שוט 6 מורידים את הגרב מהאטב, בשקט. רק אתם יודעים.",
+ insp:["לשחק את זה ברצינות","צ'רלי צ'פלין בישל ואכל נעל ב\"הבהלה לזהב\" כמו ארוחת גורמה. גם כאן לא קורצים לקהל. זה דייג אמיתי, והוא רוצה את הגרב שלו."],
+ shots:[{s:"סל כביסה. רגל אחת בגרב, השנייה יחפה.",d:"לונג שוט סטטי מהצד. רואים את שתי הרגליים ואת הסל.",t:"מזיזים קצת את הרגל היחפה, כדי שישימו לב אליה. לפריים הזה חוזרים בשוט 6."},
+  {s:"הגרב יורדת מהרגל ונתלית על האטב.",d:"קלוז אפ סטטי על כף הרגל והידיים.",t:"מתחילים כשהגרב כבר חצי בחוץ. חייבים לראות שזאת הגרב מהרגל, אחרת הסוף לא עובד."},
+  {s:"המטאטא הוא חכה. הגרב יורדת לסל. מחכים.",d:"מדיום שוט סטטי, הסל מקדימה. בלי כפות הרגליים.",t:"קודם הגרב נעלמת בתוך הסל, ואז לא זזים. פנים של דייג סבלני."},
+  {s:"נתפסה גרב זעירה. קטנה מדי, חוזרת לסל.",d:"קלוז אפ סטטי על כף היד, הסל מאחור.",t:"מסתכלים עליה שתי שניות, ואז זורקים בחזרה. כמו דג קטן מדי."},
+  {s:"החוט נמתח. משהו תפס!",d:"קלוז אפ סטטי על החוט ושפת הסל.",t:"מושכים ומטלטלים את המטאטא מחוץ לפריים. האטב נשאר עמוק בסל, שלא יראו אותו."},
+  {s:"החוט עולה. האטב ריק. שתי רגליים יחפות.",d:"אותו פריים כמו שוט 1.",t:"מרימים מיד, מסתכלים על האטב, ורק אז מורידים מבט לרגליים. אכלו לו את הפיתיון.",same:1}]},
 {id:"sheet",name:"הקצה השני",genre:"דרמה שקטה",hook:"סדין אחד, גדול מדי לאדם אחד.",music:"quiet",
  props:"סדין זוגי, אטב כביסה, כיסא",place:"חדר עם דלת, מצלמים גם מהפתח",people:"אחד משחק ואחד מצלם. היד של מי שמצלם משחקת בסוף",
  prep:"המצלמה היא הדמות השנייה. לא מגלים את זה עד שהיד שלה נכנסת לפריים.",
@@ -283,7 +304,17 @@ const FILMS=[
   {s:"אטב מחבר פינה לגב הכיסא.",d:"קלוז אפ סטטי על האטב והכיסא.",t:"הכיסא מחליף את האדם שחסר. תופסים מעט בד, כדי שישתחרר בשוט הבא."},
   {s:"הסדין נמתח, משתחרר ונופל.",d:"מדיום שוט סטטי, הכיסא והדמות בפריים.",t:"צעד אחורה ומשיכה קלה. אחרי הנפילה לא זזים עד סוף השוט."},
   {s:"מבט למצלמה. יד מושיטה פינה.",d:"אותו פריים כמו שוט 1.",t:"פעם ראשונה שמסתכלים לעדשה. בלי חיוך ובלי תחנונים. פשוט מושיטים ומחכים.",same:1},
-  {s:"יד נכנסת מהמצלמה ולוקחת. הסדין נמתח.",d:"מנקודת מבט. טלפון ביד אחת.",t:"היד של מי שמצלם נכנסת מלמטה ולוקחת כבר בשנייה הראשונה. הדמות מתרחקת והסדין נמתח. כדאי חזרה אחת."}]}];
+  {s:"יד נכנסת מהמצלמה ולוקחת. הסדין נמתח.",d:"מנקודת מבט. טלפון ביד אחת.",t:"היד של מי שמצלם נכנסת מלמטה ולוקחת כבר בשנייה הראשונה. הדמות מתרחקת והסדין נמתח. כדאי חזרה אחת."}]},
+{id:"turn",name:"התור שלך",genre:"קומדיה",hook:"איקס עיגול נגד יריב שלא ממצמץ.",music:"comedy",
+ props:"צמח בעציץ, דף ועוד דף, עט כחול ועט אדום, כוס מים קטנה, סודוקו מהעיתון, עלה שנשר",place:"מטבח או סלון",people:"מספיק אדם אחד, עם משהו יציב לטלפון",
+ prep:"הצמח כותב באדום. מציירים מראש לוח עם שני איקסים כחולים, ושני עיגולים אדומים באותו טור. ממלאים באדום את כל הסודוקו. אף אחד לא יבדוק אם הוא נכון. לילדים קטנים אפשר מבוך פתור במקום.",
+ insp:["פנים שלא זזות","באסטר קיטון הצחיק אולמות שלמים בלי לחייך פעם אחת. משחקים את זה ברצינות גמורה, והצמח יעשה את השאר."],
+ shots:[{s:"משחק איקס עיגול. היריב הוא צמח.",d:"לונג שוט סטטי מהצד, השולחן במרכז.",t:"הצמח על כיסא, בגובה הפנים. אם הוא קטן, מגביהים אותו על ספרים. כוס המים כבר על השולחן."},
+  {s:"יד מציירת איקס ומניחה את העט.",d:"קלוז אפ מלמעלה על הדף, סטטי.",t:"מניחים את העט בצד של הצמח. ככה הקהל מבין שעכשיו התור שלו. לפריים הזה חוזרים פעמיים."},
+  {s:"הצמח חושב.",d:"קלוז אפ סטטי על הצמח, בגובה העלים.",t:"שום דבר לא זז. חמש שניות של כלום הן הבדיחה."},
+  {s:"שלושה עיגולים בטור. הצמח ניצח.",d:"אותו פריים כמו שוט 2.",t:"לפני השוט מוסיפים עיגול וקו ניצחון, מזיזים קצת את העט, ומניחים לידו עלה. העלה הוא החתימה של הצמח.",same:2},
+  {s:"הדמות משקה את המנצח.",d:"מדיום שוט סטטי על הצמח. היד והכוס נכנסות לפריים.",t:"ברצינות, כמו מי שמשלם חוב. מעט מים, לאט, והטלפון רחוק."},
+  {s:"יד מביאה לוח חדש. הצמח כבר פתר סודוקו.",d:"אותו פריים כמו שוט 2.",t:"הסודוקו המלא במקום הדף, והעלה לידו. היד נכנסת עם לוח חדש, קולטת, וקופאת עד הסוף.",same:2}]}];
 const F=Object.fromEntries(FILMS.map(f=>[f.id,f]));
 /* music by Kevin MacLeod (incompetech.com), CC BY 4.0: the credit is written on the last seconds of the film */
 const TRACK={suspense:"Constance",comedy:"Mischief Maker",quiet:"For the Fallen"};
