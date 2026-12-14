@@ -197,7 +197,7 @@ body:has(#cam:not([hidden])) #toast{bottom:auto;top:calc(var(--st) + 62px)}
 <div id="toast" role="status"></div>
 <div id="splash"><div class="logo">DIRECTOR<em style="font-style:normal;color:var(--a)">LAB</em></div><div class="tag">30 SECONDS. YOUR FILM.</div></div>
 <script>
-const VERSION="0.2",APP_DATE="14/12/2026";
+const VERSION="0.2.1",APP_DATE="14/12/2026";
 /* ============ STORYBOARD: every shot is drawn here, 1600×900, no pictures to load ============ */
 const A="#F0A94C",C="#FFF6EC",R="#E5392B",INK="#0B0D10",SKIN="#c98f63",SKIN2="#a56f49";
 const G=(x,y,s,g,r)=>`<g transform="translate(${x} ${y}) scale(${s})${r?` rotate(${r})`:""}">${g}</g>`;
@@ -274,6 +274,7 @@ function artImg(f,i){const k=f+i;if(!artImgs.has(k))artImgs.set(k,loadImg("data:
 /* ============ THE FILMS: 6 shots, 5 seconds each, no words ============
    s = the script line, d = how to shoot it, t = the tip, same = the shot whose frame comes back (1 = first) */
 const N=6,SHOT=5,TOTAL=30;
+/* off:true = not in the list. A film someone already started still opens */
 const FILMS=[
 {id:"box",name:"הקופסה",genre:"מותחן",hook:"קופסה סגורה על ספסל. מה כבר יש בה?",music:"suspense",
  props:"קופסה עם מכסה, שעון יד, חולצה עם שרוול ארוך",place:"ספסל שקט, בפארק או בחצר",people:"מספיק אדם אחד, עם משהו יציב לטלפון",
@@ -305,7 +306,7 @@ const FILMS=[
   {s:"שלושה עיגולים בטור. הצמח ניצח.",d:"אותו פריים כמו שוט 2.",t:"לפני השוט מוסיפים עיגול וקו ניצחון, מזיזים קצת את העט, ומניחים לידו עלה. העלה הוא החתימה של הצמח.",same:2},
   {s:"הדמות משקה את המנצח.",d:"מדיום שוט סטטי על הצמח. היד והכוס נכנסות לפריים.",t:"ברצינות, כמו מי שמשלם חוב. מעט מים, לאט, והטלפון רחוק."},
   {s:"יד מביאה לוח חדש. הצמח כבר פתר סודוקו.",d:"אותו פריים כמו שוט 2.",t:"הסודוקו המלא במקום הדף, והעלה לידו. היד נכנסת עם לוח חדש, קולטת, וקופאת עד הסוף.",same:2}]},
-{id:"bait",name:"הפיתיון",genre:"קומדיה",hook:"נשארה גרב אחת. השנייה איפשהו בסל הכביסה.",music:"comedy",
+{id:"bait",off:true,name:"הפיתיון",genre:"קומדיה",hook:"נשארה גרב אחת. השנייה איפשהו בסל הכביסה.",music:"comedy",
  props:"סל כביסה מלא, מטאטא, חוט, אטב, גרב צבעונית, גרב קטנטנה של ילד או של בובה",place:"סלון או חדר שינה",people:"מספיק אדם אחד, עם משהו יציב לטלפון",
  prep:"קושרים מראש את האטב לחוט, ואת החוט למטאטא. לפני שוט 6 מורידים את הגרב מהאטב, בשקט. רק אתם יודעים.",
  insp:["לשחק את זה ברצינות","צ'רלי צ'פלין בישל ואכל נעל ב\"הבהלה לזהב\" כמו ארוחת גורמה. גם כאן לא קורצים לקהל. זה דייג אמיתי, והוא רוצה את הגרב שלו."],
@@ -476,7 +477,7 @@ function vHome(){const l=myFilms(),x=l[0],n=x?done(x):0,many=l.length>1;view(`<d
   <div class="gbody"><h1 class="logo">DIRECTOR<em>LAB</em></h1><div class="tag">30 SECONDS. YOUR FILM.</div><p class="lead">שורה אחת. שוט אחד. <b>בסוף יש סרט.</b></p>
   ${x?`<button class="cta" ${many?'data-go="mine"':`data-open="${x.pid}"`}><span>${many?"הסרטים שלי":n<N?"ממשיכים לצלם":"הסרט שלי"}<small>${many?l.length+" סרטים":esc(x.title)+(n<N?` · ${n} מתוך 6 שוטים`:"")}</small></span></button>`:""}
   <button class="cta ${x?"line":""}" data-go="films">סרט חדש</button><div class="sign">G.Z <em>a</em>LAB</div></div>`,"gate")}
-function vFilms(){view(`${topBar}<h1>איזה סרט מצלמים?</h1><p style="margin-top:6px">שישה שוטים של 5 שניות. בלי מילים ובלי עריכה.</p>${FILMS.map(f=>`<button class="film" data-film="${f.id}">${pic(ART[f.id][0])}<span class="ct"><span class="pill">${f.genre}</span><b>${f.name}</b><small>${f.hook}</small></span></button>`).join("")}`)}
+function vFilms(){view(`${topBar}<h1>איזה סרט מצלמים?</h1><p style="margin-top:6px">שישה שוטים של 5 שניות. בלי מילים ובלי עריכה.</p>${FILMS.filter(f=>!f.off).map(f=>`<button class="film" data-film="${f.id}">${pic(ART[f.id][0])}<span class="ct"><span class="pill">${f.genre}</span><b>${f.name}</b><small>${f.hook}</small></span></button>`).join("")}`)}
 function vMine(){view(`${topBar}<h1>הסרטים שלי</h1>${myFilms().map(p=>`<div class="mine"><button data-open="${p.pid}"><span class="pc">${thumb(p,0)}</span><span><b>${esc(p.title)}</b><small>${done(p)<N?`${done(p)} מתוך 6 שוטים`:p.film?"הסרט מוכן":"מוכן להקרנה"}</small></span></button><button class="ib" data-del="${p.pid}" aria-label="מחיקת ${esc(p.title)}">${I.bin}</button></div>`).join("")}<button class="cta" data-go="films" style="margin-top:18px">סרט חדש</button>`)}
 function vScript(){const f=F[P.f],n=nextOf(P),all=n<0;view(`${topBar}<div class="hd"><div><small>${f.genre}</small><h1>${esc(P.title)}</h1></div>${ring(P,all?"30":done(P)*SHOT)}</div>
   <div class="need"><div><b>צריך:</b> ${f.props}.</div><div><b>איפה:</b> ${f.place}.</div><div><b>מי:</b> ${f.people}.</div><div class="prep"><b>הסוד:</b> ${f.prep}</div></div>
