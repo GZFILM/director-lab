@@ -187,6 +187,13 @@ main.gate{padding:0;display:flex;flex-direction:column;max-width:none}
 body:has(#cam:not([hidden])) #toast{bottom:auto;top:calc(var(--st) + 62px)}
 
 #cGl{position:absolute;top:24px;left:40px;direction:rtl;font-weight:700;font-size:13px;padding:5px 10px;border-radius:999px;background:rgba(240,169,76,.92);color:#15110b}
+
+.fs.three{grid-template-columns:1.25fr 1fr .9fr;gap:10px}
+.lab b{color:var(--a);font-weight:700}
+.look{display:flex;align-items:center;gap:8px;margin-top:4px;min-height:52px;direction:rtl}
+#lkC{width:64px;height:36px;border-radius:6px;flex:none;background:#000}
+#lk{flex:1;min-width:0;accent-color:var(--a);height:44px}
+@media(max-width:600px){.fs.three{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -199,7 +206,7 @@ body:has(#cam:not([hidden])) #toast{bottom:auto;top:calc(var(--st) + 62px)}
 <div id="toast" role="status"></div>
 <div id="splash"><div class="logo">DIRECTOR<em style="font-style:normal;color:var(--a)">LAB</em></div><div class="tag">30 SECONDS. YOUR FILM.</div></div>
 <script>
-const VERSION="0.2.2",APP_DATE="14/12/2026";
+const VERSION="0.3",APP_DATE="14/12/2026";
 /* ============ STORYBOARD: every shot is drawn here, 1600×900, no pictures to load ============ */
 const A="#F0A94C",C="#FFF6EC",R="#E5392B",INK="#0B0D10",SKIN="#c98f63",SKIN2="#a56f49";
 const G=(x,y,s,g,r)=>`<g transform="translate(${x} ${y}) scale(${s})${r?` rotate(${r})`:""}">${g}</g>`;
@@ -411,8 +418,14 @@ async function tidyMp4(blob,cover){
 /* ============ THE FILM ============ */
 const TFONT="400 $px 'Secular One',Heebo,sans-serif";
 function fitText(ctx,t,size,font,max){for(;;){ctx.font=font.replace("$",size);if(size<18||ctx.measureText(t).width<=max)return;size*=.95}}
+/* the look: one gentle grade per genre + vignette. a = 0..1. Blend modes keep the light as it was: no crush, no extra contrast */
+const LOOKS={suspense:{tint:"#3f88b0",t:.32,sat:.35,lift:0},comedy:{tint:"#ffae45",t:.26,sat:0,lift:0},quiet:{tint:"#d9a07c",t:.28,sat:.45,lift:.1}};
+const lookOf=p=>p.look==null?35:p.look;
+function applyLook(ctx,W,H,m,a){const L=LOOKS[m];if(!L||a<=0)return;ctx.save();const all=(op,al,col)=>{ctx.globalCompositeOperation=op;ctx.globalAlpha=al;ctx.fillStyle=col;ctx.fillRect(0,0,W,H)};
+  if(L.sat)all("saturation",L.sat*a,"#808080");all("color",L.t*a,L.tint);if(L.lift)all("screen",L.lift*a,"#3a342e");
+  const g=ctx.createRadialGradient(W/2,H/2,H*.38,W/2,H/2,Math.hypot(W,H)/2);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(1,`rgba(0,0,0,${.62*a})`);all("source-over",1,g);ctx.restore()}
 function drawFrame(ctx,W,H,p,t,imgs,board){const k=H/720,i=clamp(Math.floor(t/SHOT),0,N-1),s=p.shots[i];ctx.globalAlpha=1;ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);
-  const v=!board&&s.has&&Player.vids.get(s.id);if(v&&v.videoWidth)cover(ctx,v,v.videoWidth,v.videoHeight,W,H);else if(imgs&&imgs[i])ctx.drawImage(imgs[i],0,0,W,H);
+  const v=!board&&s.has&&Player.vids.get(s.id);if(v&&v.videoWidth){cover(ctx,v,v.videoWidth,v.videoHeight,W,H);applyLook(ctx,W,H,F[p.f].music,lookOf(p)/100)}else if(imgs&&imgs[i])ctx.drawImage(imgs[i],0,0,W,H);
   const put=(txt,y,size,font,a)=>{if(!txt||a<=0)return;ctx.save();ctx.globalAlpha=clamp(a,0,1);ctx.textAlign="center";ctx.textBaseline="middle";ctx.direction=/[א-ת]/.test(txt)?"rtl":"ltr";ctx.fillStyle="#FFF6EC";ctx.shadowColor="rgba(0,0,0,.75)";ctx.shadowBlur=18*k;fitText(ctx,txt,size*k,font,W*.86);ctx.fillText(txt,W/2,y*k);ctx.restore()};
   if(board){const g=ctx.createLinearGradient(0,H*.7,0,H);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(1,"rgba(0,0,0,.85)");ctx.fillStyle=g;ctx.fillRect(0,H*.7,W,H*.3);put(F[p.f].shots[i].s,655,40,TFONT,1);put(p.title,130,84,TFONT,Math.min((t-.4)/.6,(3.8-t)/.6));return}
   put(p.title.trim(),360,104,TFONT,Math.min((t-.5)/.7,(3.6-t)/.7));
@@ -545,11 +558,13 @@ const Play={on:false,
   open(board){this.on=true;this.board=!!board;const el=$("#play");el.hidden=false;document.body.style.overflow="hidden";el.innerHTML=`<canvas id="scr" width="1280" height="720"></canvas><div id="bar"></div><button class="ib" id="skip" aria-label="סגירה" hidden>${I.x}</button><div id="pan" class="pan" hidden></div>`;$("#skip").onclick=()=>this.board?back():this.halt();
     if(board)this.roll();else if(P.film)this.ready();else this.intro()},
   async still(){const p=P,cv=$("#scr");try{await fontsReady;await Player.prep(p);if(this.on&&P===p&&!this.rolling&&cv.isConnected)drawFrame(cv.getContext("2d"),cv.width,cv.height,p,0)}catch(e){}},
+  async lookUI(){const p=P,s=p.shots.find(x=>x.has&&x.still),im=s?await loadImg(s.still).catch(()=>null):null,c=$("#lkC");if(!c)return;const x=c.getContext("2d"),draw=()=>{x.fillStyle="#000";x.fillRect(0,0,192,108);if(im)cover(x,im,im.width,im.height,192,108);applyLook(x,192,108,F[p.f].music,lookOf(p)/100)};draw();
+    $("#lk").oninput=e=>{p.look=+e.target.value;$("#lkN").textContent=p.look;draw()};$("#lk").onchange=()=>saveAll()},
   intro(){const pn=$("#pan");pn.hidden=false;$("#skip").hidden=true;this.still();pn.innerHTML=`<button class="ib x" id="pX" aria-label="חזרה לתסריט">${I.x}</button><div><h1>הקרנת בכורה</h1><div class="fs"><label>שם הסרט<input id="iT" maxlength="28" autocomplete="off" value="${esc(P.title)}"></label><label>סרט של<input id="iB" maxlength="30" autocomplete="off" placeholder="השם שלך" value="${esc(P.by)}"></label></div>
-      <div class="fs"><div><span class="lab">פסקול</span><div class="seg" id="sg">${[["both","מוזיקה ושטח"],["music","רק מוזיקה"],["field","רק שטח"]].map(([k,t])=>`<button data-k="${k}" class="${P.snd===k?"on":""}">${t}</button>`).join("")}</div></div><div><span class="lab">איכות</span><div class="seg" id="sq">${[["hd","גבוהה 1080"],["sd","קלה 720"]].map(([k,t])=>`<button data-k="${k}" class="${(P.q||"hd")===k?"on":""}">${t}</button>`).join("")}</div></div></div>
+      <div class="fs three"><div><span class="lab">פסקול</span><div class="seg" id="sg">${[["both","מוזיקה ושטח"],["music","רק מוזיקה"],["field","רק שטח"]].map(([k,t])=>`<button data-k="${k}" class="${P.snd===k?"on":""}">${t}</button>`).join("")}</div></div><div><span class="lab">מראה <b id="lkN">${lookOf(P)}</b></span><div class="look"><canvas id="lkC" width="192" height="108"></canvas><input type="range" id="lk" min="0" max="100" step="5" value="${lookOf(P)}" aria-label="מראה: צבע עדין לפי הז'אנר ווינייטה"></div></div><div><span class="lab">איכות</span><div class="seg" id="sq">${[["hd","גבוהה 1080"],["sd","קלה 720"]].map(([k,t])=>`<button data-k="${k}" class="${(P.q||"hd")===k?"on":""}">${t}</button>`).join("")}</div></div></div>
       <button class="cta" id="pGo">להקרין</button><p style="margin-top:10px;font-size:16px">30 שניות. לא יוצאים מהאפליקציה עד הסוף, והסרט נשמר לבד.</p></div>`;
     $("#pX").onclick=back;$("#iT").oninput=e=>{P.title=e.target.value;saveAll()};$("#iB").oninput=e=>{P.by=e.target.value;try{localStorage.setItem("directorlab.by",P.by)}catch(x){}saveAll()};
-    const sg=(id,fn)=>$(id).onclick=e=>{const b=e.target.closest("button");if(!b)return;fn(b.dataset.k);saveAll();$(id).querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b))};sg("#sg",k=>P.snd=k);sg("#sq",k=>P.q=k);$("#pGo").onclick=()=>this.roll()},
+    const sg=(id,fn)=>$(id).onclick=e=>{const b=e.target.closest("button");if(!b)return;fn(b.dataset.k);saveAll();$(id).querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b))};sg("#sg",k=>P.snd=k);sg("#sq",k=>P.q=k);this.lookUI();$("#pGo").onclick=()=>this.roll()},
   async roll(){if(this.rolling)return;const p=P,cv=$("#scr"),board=this.board,hd=!board&&(p.q||"hd")==="hd";if(!board&&(pickMime(true)===null||!cv.captureStream)){info("אי אפשר לשמור סרט כאן","<p>הדפדפן הזה לא יודע להקליט וידאו. באייפון פותחים ב-Safari, ובאנדרואיד ב-Chrome.</p>");return}
     if(!p.title.trim()){p.title=F[p.f].name;saveAll()}if(document.activeElement)document.activeElement.blur();
     this.rolling=true;cv.width=hd?1920:1280;cv.height=hd?1080:720;$("#pan").hidden=true;$("#skip").hidden=false;const bar=$("#bar");bar.style.width=0;wakeOn();let r;
