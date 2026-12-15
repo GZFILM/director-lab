@@ -1,6 +1,6 @@
 /* Director Lab service worker: the app opens with no internet, or with Wi-Fi that leads nowhere.
    Page: network first, but after 3 seconds the saved copy opens. Music, fonts and icons: saved copy first. */
-const CACHE = "directorlab-v0.4", KEEP = [CACHE, "directorlab-fonts"];
+const CACHE = "directorlab-v0.5", KEEP = [CACHE, "directorlab-fonts"];
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./music/suspense.mp3", "./music/comedy.mp3", "./music/quiet.mp3", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/alab-logo.png"];
 const FONT = /^https:\/\/fonts\.(googleapis|gstatic)\.com$/;
 self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE.map(u => new Request(u, { cache: "reload" }))))); });

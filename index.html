@@ -199,6 +199,8 @@ body:has(#cam:not([hidden])) #toast{bottom:auto;top:calc(var(--st) + 62px)}
 .sl input{flex:1;min-width:0;accent-color:var(--a);height:32px;margin:0}
 .by{direction:ltr;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:18px;font:500 15px Heebo;color:var(--m)}
 .by img{height:17px;width:auto}
+#cMask{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pz{margin:30px 0 4px;padding-top:20px;border-top:1px solid rgba(255,246,236,.14)}.pz h2{font-family:'Secular One',Heebo,sans-serif;font-size:26px;color:#F0A94C}.pz p{margin-top:4px;font-size:16px}
 </style>
 </head>
 <body>
@@ -211,7 +213,7 @@ body:has(#cam:not([hidden])) #toast{bottom:auto;top:calc(var(--st) + 62px)}
 <div id="toast" role="status"></div>
 <div id="splash"><div class="logo">DIRECTOR<em style="font-style:normal;color:var(--a)">LAB</em></div><div class="tag">30 SECONDS. YOUR FILM.</div></div>
 <script>
-const VERSION="0.4",APP_DATE="14/12/2026";
+const VERSION="0.5",APP_DATE="14/12/2026";
 /* ============ STORYBOARD: every shot is drawn here, 1600×900, no pictures to load ============ */
 const A="#F0A94C",C="#FFF6EC",R="#E5392B",INK="#0B0D10",SKIN="#c98f63",SKIN2="#a56f49";
 const G=(x,y,s,g,r)=>`<g transform="translate(${x} ${y}) scale(${s})${r?` rotate(${r})`:""}">${g}</g>`;
@@ -259,6 +261,21 @@ const ROOM=`<defs><linearGradient id="w" x2="1" y2="0"><stop stop-color="#33405c
 const DOOR=`<path d="M0 0H210V900H0Z" fill="#0c0e15"/><path d="M210 0H236V900H210Z" fill="#8c6a55"/>`;
 const SH="#f3eee4",SH2="#cfc8bd";
 const QBG=`<rect width="1600" height="900" fill="#3a4460"/><rect x="1050" width="550" height="900" fill="#5b5875"/>`;
+/* punch films: close faces, what they see, the hit */
+const face=(x,y,s,look,f="#06080b")=>G(x,y,s,`<g fill="${f}"><path d="M-170 260Q-160 120 0 110Q160 120 170 260Z"/><rect x="-40" y="40" width="80" height="90"/><ellipse cy="-40" rx="105" ry="125"/></g><circle cx="${look*40}" cy="-60" r="17" fill="#fff"/><circle cx="${look*40+look*6}" cy="-60" r="8" fill="#06080b"/>`);
+const RAIN=n=>`<g stroke="#bcd3e6" stroke-width="4" opacity=".45">${[...Array(n)].map((_,i)=>{const x=(i*137)%1700-50,y=(i*263)%900;return `<path d="M${x} ${y}l-18 70"/>`}).join("")}</g>`;
+const STREET=`<rect width="1600" height="900" fill="#1b2633"/><rect y="640" width="1600" height="260" fill="#10161e"/><path d="M1180 640V220" stroke="#06080b" stroke-width="14"/><ellipse cx="1180" cy="230" rx="60" ry="16" fill="#ffe2a6"/><path d="M1180 230L1020 640H1340Z" fill="#ffe2a6" opacity=".12"/>`;
+const umb=(x,y,s,up)=>G(x,y,s,`<path d="M-56 -316Q0 -340 56 -316L46 -170L40 0H-40L-46 -170Z" fill="#06080b"/>${up?'<circle cy="-372" r="38" fill="#06080b"/><circle cx="12" cy="-378" r="7" fill="#fff"/>':""}<path d="M0 ${up?-470:-330}V${up?-300:-200}" stroke="#06080b" stroke-width="10"/><path d="M-190 ${up?-470:-330}Q0 ${up?-640:-500} 190 ${up?-470:-330}Q95 ${up?-500:-360} 0 ${up?-470:-330}Q-95 ${up?-500:-360} -190 ${up?-470:-330}Z" fill="#2a3a4c"/>`);
+const SOFA=`<rect x="420" y="470" width="760" height="230" rx="40" fill="#5b3f52"/><rect x="380" y="560" width="840" height="140" rx="40" fill="#6d4c63"/>`;
+const wglass=(x,y)=>`<path d="M${x-26} ${y-90}H${x+26}Q${x+26} ${y-30} ${x} ${y-26}Q${x-26} ${y-30} ${x-26} ${y-90}Z" fill="#7a1f2b" opacity=".9"/><path d="M${x} ${y-26}V${y}M${x-22} ${y}H${x+22}" stroke="#d8d0c8" stroke-width="6"/>`;
+const FLAT=`<rect width="1600" height="900" fill="#4a3a33"/><rect y="700" width="1600" height="200" fill="#2a201b"/><rect x="1240" y="120" width="230" height="300" fill="#2d3c4a"/>`;
+const flowers=(x,y,s)=>G(x,y,s,`<path d="M0 0L-40 -200M0 0L0 -220M0 0L40 -200M0 0L-80 -160M0 0L80 -160" stroke="#3f7a3a" stroke-width="10"/>${[[-40,-210,R],[0,-235,"#ffd0dc"],[40,-210,A],[-82,-170,"#ffd0dc"],[82,-170,R]].map(([a,b,c])=>`<circle cx="${a}" cy="${b}" r="34" fill="${c}"/>`).join("")}<path d="M-40 -40L40 -40L14 40H-14Z" fill="#e8e1d6"/>`);
+const BAL=`<rect width="1600" height="900" fill="#7fb3d5"/><rect y="560" width="1600" height="340" fill="#d8c9b0"/><path d="M0 600H1600" stroke="#6e5f4a" stroke-width="16"/>${[...Array(17)].map((_,i)=>`<path d="M${i*100} 600V900" stroke="#6e5f4a" stroke-width="10"/>`).join("")}`;
+const binox=(x,y,s)=>G(x,y,s,`<rect x="-120" y="-60" width="100" height="120" rx="30" fill="#2b2b2b"/><rect x="20" y="-60" width="100" height="120" rx="30" fill="#2b2b2b"/><rect x="-30" y="-20" width="60" height="40" fill="#1a1a1a"/><circle cx="-70" cy="0" r="34" fill="#5b8fb0"/><circle cx="70" cy="0" r="34" fill="#5b8fb0"/>`);
+const WIN=`<rect width="1600" height="900" fill="#c9b79a"/><rect x="430" y="120" width="740" height="640" fill="#f3e2b8"/><rect x="430" y="120" width="740" height="640" fill="none" stroke="#6e5f4a" stroke-width="26"/><path d="M430 120Q520 360 470 760H430ZM1170 120Q1080 360 1130 760H1170Z" fill="#b5453a"/>`;
+const BINO=`<defs><mask id="bm"><rect width="1600" height="900" fill="#fff"/><circle cx="478" cy="450" r="414"/><circle cx="1122" cy="450" r="414"/></mask></defs><rect width="1600" height="900" fill="#000" mask="url(#bm)"/>`;
+const DARK=`<rect width="1600" height="900" fill="#2b2620"/><rect y="700" width="1600" height="200" fill="#1a1612"/><path d="M1260 700V330" stroke="#0e0c0a" stroke-width="10"/><path d="M1200 330H1320L1290 250H1230Z" fill="#ffd27a"/><circle cx="1260" cy="300" r="300" fill="#ffd27a" opacity=".12"/><rect x="300" y="420" width="300" height="280" rx="20" fill="#3d342a"/><rect x="760" y="160" width="220" height="300" fill="#3a4450"/>`;
+const sheetG=(x,y,s)=>G(x,y,s,`<path d="M-230 380Q-250 -60 -150 -250Q0 -420 150 -250Q250 -60 230 380Q160 330 110 380Q50 320 0 380Q-60 320 -110 380Q-160 330 -230 380Z" fill="#f4f1ea"/><ellipse cx="-70" cy="-150" rx="34" ry="48" fill="#111"/><ellipse cx="70" cy="-150" rx="34" ry="48" fill="#111"/><ellipse cy="-40" rx="40" ry="60" fill="#111"/>`);
 const ART={
 box:[
   `${NIGHT}${bench(860,690)}${sit(820,690,1)}${boxy(1040,672,1)}`,
@@ -281,6 +298,22 @@ turn:[
   `${PAGE}${XX(600,450)}${OO(1000,650)}<path d="M1000 140V760" stroke="${R}" stroke-width="16" stroke-linecap="round"/></g>${pen(1300,470,-38)}${leaf(1340,690,.9,24)}`,
   `<rect width="1600" height="900" fill="#2f7a78"/><rect x="90" y="60" width="330" height="300" rx="8" fill="#bfe3dc" opacity=".6"/><rect y="820" width="1600" height="80" fill="#7b3f2a"/>${plant(1080,850,2.5)}<path d="M905 330Q960 350 965 470V600" fill="none" stroke="#9adcf5" stroke-width="20" stroke-linecap="round"/>${glass(800,310,2,72)}<path d="M-40 330L560 270Q660 190 790 214Q850 236 806 268Q880 282 846 314Q880 342 826 360Q740 410 600 392L-40 520Z" fill="${SKIN}"/><path d="M-40 310L400 290V450L-40 540Z" fill="#06080b"/>`,
   `${TOP}${SUDOKU}${pen(1300,470,-38)}${leaf(1340,690,.9,24)}<g transform="rotate(-9 200 600)"><rect x="-120" y="330" width="450" height="520" fill="${C}" stroke="#d8cbb5" stroke-width="4"/><path d="M50 400V780M180 400V780M-60 520H290M-60 660H290" stroke="#3a3a3a" stroke-width="9" stroke-linecap="round"/></g><path d="M-40 900V780Q60 700 190 720L300 735Q345 755 300 785L210 800Q170 860 120 900Z" fill="${SKIN}"/><path d="M-40 900V770L70 735L140 900Z" fill="#06080b"/>`],
+rain:[
+  `<rect width="1600" height="900" fill="#141a22"/><rect x="0" y="0" width="760" height="900" fill="#26384a"/>${RAIN(40)}<path d="M760 0Q700 450 780 900H560Q620 450 520 0Z" fill="#6b2c2c"/><path d="M760 0V900" stroke="#0b0f14" stroke-width="30"/>${face(1080,560,1.7,-1)}<path d="M640 300Q600 340 610 400" stroke="#c98f63" stroke-width="40" stroke-linecap="round" fill="none"/>`,
+  `${STREET}${umb(800,690,.9,false)}${RAIN(90)}<rect width="1600" height="900" fill="#9fc0de" opacity=".08"/>`,
+  `${STREET.replace('fill="#1b2633"','fill="#0f1720"')}${umb(800,1180,2.3,true)}${RAIN(70)}`],
+flowers:[
+  `${FLAT}<rect x="160" y="80" width="420" height="820" fill="#6b4a33"/><circle cx="520" cy="500" r="16" fill="${A}"/>${face(950,560,1.6,-1)}${flowers(1270,900,1.6)}`,
+  `${FLAT}<rect x="520" y="560" width="560" height="30" rx="8" fill="#a8743f"/><path d="M560 590V780M1040 590V780" stroke="#7d5530" stroke-width="20"/>${wglass(700,560)}${wglass(900,560)}<rect x="788" y="470" width="24" height="90" fill="#f3e9d6"/><path d="M800 440Q785 460 800 470Q815 460 800 440Z" fill="${A}"/><circle cx="800" cy="470" r="70" fill="#ffd59a" opacity=".2"/>`,
+  `${FLAT}${SOFA}${sit(650,640,1.15)}${wife(940,640,1.15)}${flowers(1250,1040,1.4)}`],
+bino:[
+  `${BAL}${face(800,620,1.7,0)}${binox(800,560,1.25)}`,
+  `${WIN}${G(800,760,1.15,'<g fill="#06080b"><circle cy="-372" r="40"/><path d="M-60 -316Q0 -340 60 -316L50 -100H-50Z"/></g>')}${BINO}`,
+  `${WIN}${G(800,760,1.15,'<g fill="#06080b"><circle cy="-372" r="40"/><path d="M-60 -316Q0 -340 60 -316L50 -100H-50Z"/></g><path d="M50 -300L150 -420L190 -480" stroke="#06080b" stroke-width="26" stroke-linecap="round" fill="none"/>')}${binox(800,330,.75)}${BINO}`],
+light:[
+  `<rect width="1600" height="900" fill="#0d0b09"/><rect x="380" y="380" width="70" height="110" rx="10" fill="#d8d0c0"/><rect x="402" y="400" width="26" height="40" rx="6" fill="#9a9080"/><path d="M300 900L400 440" stroke="${SKIN}" stroke-width="54" stroke-linecap="round"/>${face(1000,560,1.7,-1,"#1c1712")}<circle cx="1000" cy="430" r="380" fill="#ffd27a" opacity=".1"/>`,
+  `${DARK}`,
+  `${DARK}${sheetG(820,620,1.35)}`],
 sit:[
   `${LIV.replace('<rect x="1150"','<rect x="9150"')}<g transform="translate(-260 0)">${G(800,1130,2.3,`<g fill="#06080b"><circle cy="-372" r="38"/><path d="M-56 -316Q0 -340 56 -316L46 -170L40 0H-40L-46 -170Z"/></g><path d="M-50 -300L-66 -190M50 -300L66 -190" fill="none" stroke="#06080b" stroke-width="26" stroke-linecap="round"/>`)}</g><circle cx="590" cy="268" r="15" fill="#fff"/><circle cx="597" cy="268" r="7" fill="#06080b"/><g fill="none" stroke="#f3e2c8" stroke-width="8" stroke-linecap="round" opacity=".6"><path d="M1060 300Q1100 340 1090 390M1110 260Q1160 320 1145 400"/></g>`,
   `${LIV.replace(/<path d="M0 0H250V780H0Z"[^>]*>|<path d="M250 0H278V780H250Z"[^>]*>/g,"")}<rect x="40" y="420" width="380" height="300" rx="30" fill="#2f2a24"/><rect x="60" y="380" width="340" height="90" rx="30" fill="#3a332b"/>${rchair(820,800,1.6,"back")}`,
@@ -303,6 +336,10 @@ function artImg(f,i){const k=f+i;if(!artImgs.has(k))artImgs.set(k,loadImg("data:
 /* ============ THE FILMS: 6 shots, 5 seconds each, no words ============
    s = the script line, d = how to shoot it, t = the tip, same = the shot whose frame comes back (1 = first) */
 const N=6,SHOT=5,TOTAL=30;
+/* every film has its own clock. A punch film = 3 shots of 3, 2 and 3 seconds, then a short end card */
+const CARD=1.6;
+function clock(p){const f=F[p.f||p],d=f.durs||f.shots.map(()=>SHOT),st=[];let a=0;for(const x of d){st.push(a);a+=x}return{n:d.length,d,st,end:a,total:f.durs?a+CARD:TOTAL,punch:!!f.durs}}
+function shotAt(c,t){let i=0;while(i<c.n-1&&t>=c.st[i+1])i++;return i}
 /* off:true = not in the list. A film someone already started still opens */
 const FILMS=[
 {id:"box",name:"הקופסה",genre:"מותחן",hook:"קופסה סגורה על ספסל. מה כבר יש בה?",music:"suspense",
@@ -345,6 +382,34 @@ const FILMS=[
   {s:"שלושה עיגולים בטור. הצמח ניצח.",d:"אותו פריים כמו שוט 2.",t:"לפני השוט מוסיפים עיגול וקו ניצחון, מזיזים קצת את העט, ומניחים לידו עלה. העלה הוא החתימה של הצמח.",same:2},
   {s:"הדמות משקה את המנצח.",d:"מדיום שוט סטטי על הצמח. היד והכוס נכנסות לפריים.",t:"ברצינות, כמו מי שמשלם חוב. מעט מים, לאט, והטלפון רחוק."},
   {s:"יד מביאה לוח חדש. הצמח כבר פתר סודוקו.",d:"אותו פריים כמו שוט 2.",t:"הסודוקו המלא במקום הדף, והעלה לידו. היד נכנסת עם לוח חדש, קולטת, וקופאת עד הסוף.",same:2}]},
+{id:"rain",name:"גשם",genre:"מתח",hook:"מישהו עומד בגשם מול החלון.",music:"suspense",fx:"rain",durs:[3,2,3],
+ props:"וילון, מטריה, בקבוק ריסוס או צינור, אותם בגדים בשני המקומות",place:"חלון, ומקום לעמוד מולו בחוץ",people:"אחד שמשחק פעמיים, ועוד אחד שמרסס ומצלם",
+ prep:"השחקן משחק את שניהם: בשוט 1 הוא בפנים, בשוטים 2 ו-3 הוא בחוץ. מחליפים מקום בין השוטים, והבגדים נשארים אותם בגדים.",
+ insp:["הכפיל","בסיפור \"הכפיל\" של דוסטויבסקי, הדבר הכי מפחיד שאפשר לפגוש הוא את עצמך. כאן הכפיל נבנה רק מבגדים זהים ומחיתוך אחד."],
+ shots:[{s:"רעש בחוץ. הוא מזיז את הווילון.",d:"קלוז אפ מבפנים, ליד החלון.",t:"הפנים מוארות רק מהחלון. מתחילים כשהווילון עוד סגור, והוא פותח אותו בתוך השוט."},
+  {s:"מה הוא רואה: דמות עם מטריה, בגשם, מולו.",d:"נקודת מבט שלו, דרך הזכוכית.",t:"גשם בלי גשם: מרססים מים על הזכוכית ומאירים מאחור. הדמות רחוקה, המטריה מסתירה את הפנים, והיא לא זזה."},
+  {s:"המטריה עולה. זה הוא.",d:"קלוז אפ על הדמות בחוץ.",t:"אותו שחקן ואותם בגדים. הוא מרים את המטריה בבת אחת ומסתכל ישר לעדשה. טיפות על העדשה הן בונוס."}]},
+{id:"flowers",name:"פרחים",genre:"דרמה",hook:"הוא חוזר הביתה מוקדם, עם פרחים.",music:"quiet",fx:"heart",durs:[3,2,3],
+ props:"זר פרחים, שתי כוסות יין, נר",place:"דירה עם דלת כניסה וסלון",people:"שלושה: הוא, היא וגבר אחר. הגבר מחזיק את הטלפון בשוט 1",
+ prep:"דופק לב בשוטים 1 ו-2 נעצר רגע לפני החיתוך. בשוט 3 השקט מכה חזק יותר מכל צליל. אף אחד לא מדבר.",
+ insp:["אפקט קולשוב","לב קולשוב הראה ב-1921 שאותן פנים נקראות אחרת לפי מה שבא אחריהן. החיוך של שוט 1 נהיה עצוב רק בגלל שוט 3."],
+ shots:[{s:"זר ביד, מפתח בדלת. הוא מחייך.",d:"קלוז אפ על הפנים והזר.",t:"רגע מאושר: מסדר את הזר, נושם, מחייך. ככה הפאנץ' כואב יותר."},
+  {s:"מה הוא רואה: שתי כוסות יין ונר.",d:"נקודת מבט שלו מהדלת, סטטי.",t:"שולחן, שתי כוסות ונר דולק. שתי שניות מספיקות כדי להבין שמשהו לא בסדר."},
+  {s:"אשתו על הספה עם גבר אחר. שניהם קופאים.",d:"לונג שוט מהדלת.",t:"אף אחד לא זז ולא מדבר. הזר נכנס לפריים מלמטה ונשמט מהיד. זה כל הפאנץ'."}]},
+{id:"bino",name:"משקפת",genre:"קומדיה",hook:"מציצים על השכנים. השכנים מציצים בחזרה.",music:"comedy",fx:"scratch",durs:[3,2,3],
+ props:"משקפת, גם של צעצוע",place:"שני חלונות או מרפסות שרואים אחד מהשני",people:"שניים",
+ prep:"את שוטים 2 ו-3 מצלמים מאותו מקום, עם זום של הטלפון אם צריך. העיגולים של המשקפת נכנסים לסרט לבד.",
+ insp:["חלון אחורי","ב\"חלון אחורי\" של היצ'קוק (1954) הצלם מציץ על השכנים, עד שאחד מהם מסתכל בחזרה. כאן זה קורה אחרי חמש שניות."],
+ shots:[{s:"מרפסת. הוא מרים משקפת ומחייך.",d:"קלוז אפ, המשקפת עולה לעיניים.",t:"חיוך של מי שבטוח שאף אחד לא רואה אותו."},
+  {s:"במשקפת: חלון ממול. מישהו עם הגב אליו.",d:"נקודת מבט במשקפת. העיגולים נוספים לבד.",t:"מצלמים רגיל, מהמקום של המשקפת. מה שחשוב באמצע הפריים.",mask:"bino"},
+  {s:"השכן מסתובב. גם לו יש משקפת. הוא מנופף.",d:"אותו פריים כמו שוט 2.",t:"מסתובב בבת אחת, משקפת לעיניים, ומנופף לאט. בלי לצחוק.",same:2,mask:"bino"}]},
+{id:"light",name:"אור",genre:"אימה",hook:"מדליקים את האור. כדאי שלא.",music:"suspense",fx:"ghost",durs:[3,2,3],
+ props:"מנורה עם מתג, סדין לבן",place:"חדר שאפשר להחשיך",people:"שניים: אחד משחק ומצלם, אחד בסדין",
+ prep:"האור הוא הכלי: מצלמים כשהחדר כמעט חשוך, והמנורה בפריים היא האור היחיד. ככה לומדים לעבוד עם פרקטיקלס.",
+ insp:["מתג אחד","בסרט הקצר Lights Out של דייוויד סנדברג (2013) כל ההפחדה בנויה על מתג אחד ומנורה. אין שם אף אפקט."],
+ shots:[{s:"יד מדליקה את האור. העיניים מחפשות.",d:"קלוז אפ על הפנים, ליד המתג.",t:"האור נדלק בתוך השוט. הפנים כהות, ואז מוארות מהמנורה. בלי פנס."},
+  {s:"מה הוא רואה: החדר ריק.",d:"נקודת מבט שלו, סטטי, בגובה העיניים.",t:"חדר רגיל ומנורה דולקת. הטלפון על משהו יציב: לפריים הזה חוזרים בשוט הבא."},
+  {s:"סדין לבן ממש מול העדשה.",d:"אותו פריים כמו שוט 2.",t:"מי שבסדין עומד מחוץ לפריים, ובשנייה הראשונה קופץ פנימה, קרוב מאוד לעדשה. מהר, לא לאט.",same:2}]},
 {id:"bait",off:true,name:"הפיתיון",genre:"קומדיה",hook:"נשארה גרב אחת. השנייה איפשהו בסל הכביסה.",music:"comedy",
  props:"סל כביסה מלא, מטאטא, חוט, אטב, גרב צבעונית, גרב קטנטנה של ילד או של בובה",place:"סלון או חדר שינה",people:"מספיק אדם אחד, עם משהו יציב לטלפון",
  prep:"קושרים מראש את האטב לחוט, ואת החוט למטאטא. לפני שוט 6 מורידים את הגרב מהאטב, בשקט. רק אתם יודעים.",
@@ -376,7 +441,7 @@ const I={menu:ico('<path d="M4 7h16M4 12h16M4 17h16"/>'),back:ico('<path d="M9 5
 const LS="directorlab.films";let PR={};try{PR=JSON.parse(localStorage.getItem(LS)||"{}")||{}}catch(e){PR={}}
 let P=null;
 function saveAll(){if(P)P.at=Date.now();try{localStorage.setItem(LS,JSON.stringify(PR))}catch(e){toast("אין מספיק מקום בטלפון.",5000)}}
-function newFilm(f){const pid=Date.now().toString(36);let by="";try{by=localStorage.getItem("directorlab.by")||""}catch(e){}return{pid,f,title:F[f].name,by,snd:"both",shots:Array.from({length:N},(_,i)=>({id:pid+"-"+i,has:false}))}}
+function newFilm(f){const pid=Date.now().toString(36);let by="";try{by=localStorage.getItem("directorlab.by")||""}catch(e){}return{pid,f,title:F[f].name,by,snd:"both",shots:Array.from({length:F[f].shots.length},(_,i)=>({id:pid+"-"+i,has:false}))}}
 const done=p=>p.shots.filter(s=>s.has).length,nextOf=p=>p.shots.findIndex(s=>!s.has);
 const myFilms=()=>Object.values(PR).filter(p=>done(p)).sort((a,b)=>b.at-a.at);
 const IDB={db:null,open(){if(this.db)return Promise.resolve(this.db);return new Promise((res,rej)=>{const r=indexedDB.open("directorlab",1);r.onupgradeneeded=()=>r.result.createObjectStore("clips");r.onsuccess=()=>{this.db=r.result;res(r.result)};r.onerror=()=>rej(r.error)})},
@@ -455,14 +520,19 @@ function applyCon(ctx,W,H,src,sw,sh,c){if(!c)return;ctx.save();if(c>0){ctx.globa
 function applyLook(ctx,W,H,m,a){const L=LOOKS[m];if(!L||a<=0)return;ctx.save();const all=(op,al,col)=>{ctx.globalCompositeOperation=op;ctx.globalAlpha=al;ctx.fillStyle=col;ctx.fillRect(0,0,W,H)};
   if(L.sat)all("saturation",L.sat*a,"#808080");all("color",L.t*a,L.tint);if(L.lift)all("screen",L.lift*a,"#3a342e");
   const g=ctx.createRadialGradient(W/2,H/2,H*.38,W/2,H/2,Math.hypot(W,H)/2);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(1,`rgba(0,0,0,${.62*a})`);all("source-over",1,g);ctx.restore()}
-function drawFrame(ctx,W,H,p,t,imgs,board){const k=H/720,i=clamp(Math.floor(t/SHOT),0,N-1),s=p.shots[i];ctx.globalAlpha=1;ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);
+function drawFrame(ctx,W,H,p,t,imgs,board){const k=H/720,c=clock(p),i=shotAt(c,t),s=p.shots[i];ctx.globalAlpha=1;ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);
   const v=!board&&s.has&&Player.vids.get(s.id);if(v&&v.videoWidth){cover(ctx,v,v.videoWidth,v.videoHeight,W,H);applyCon(ctx,W,H,v,v.videoWidth,v.videoHeight,conOf(p));applyLook(ctx,W,H,F[p.f].music,lookOf(p)/100)}else if(imgs&&imgs[i])ctx.drawImage(imgs[i],0,0,W,H);
   const put=(txt,y,size,font,a)=>{if(!txt||a<=0)return;ctx.save();ctx.globalAlpha=clamp(a,0,1);ctx.textAlign="center";ctx.textBaseline="middle";ctx.direction=/[א-ת]/.test(txt)?"rtl":"ltr";ctx.fillStyle="#FFF6EC";ctx.shadowColor="rgba(0,0,0,.75)";ctx.shadowBlur=18*k;fitText(ctx,txt,size*k,font,W*.86);ctx.fillText(txt,W/2,y*k);ctx.restore()};
+  if(c.punch){if(F[p.f].shots[i].mask==="bino")bino(ctx,W,H);if(t>=c.end){endCard(ctx,W,H,p,t-c.end,put);return}if(board){const g=ctx.createLinearGradient(0,H*.7,0,H);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(1,"rgba(0,0,0,.85)");ctx.fillStyle=g;ctx.fillRect(0,H*.7,W,H*.3);put(F[p.f].shots[i].s,655,40,TFONT,1)}return}
   if(board){const g=ctx.createLinearGradient(0,H*.7,0,H);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(1,"rgba(0,0,0,.85)");ctx.fillStyle=g;ctx.fillRect(0,H*.7,W,H*.3);put(F[p.f].shots[i].s,655,40,TFONT,1);put(p.title,130,84,TFONT,Math.min((t-.4)/.6,(3.8-t)/.6));return}
   put(p.title.trim(),360,104,TFONT,Math.min((t-.5)/.7,(3.6-t)/.7));
   const e=clamp((t-27.4)/.6,0,1);if(e){const by=(p.by||"").trim();ctx.fillStyle=`rgba(0,0,0,${(by?.5:.2)*e})`;ctx.fillRect(0,0,W,H);if(by)put((/[א-ת]/.test(by)?"סרט של ":"A film by ")+by,360,56,TFONT,e);
     if(p.snd!=="field")put(`Music: "${TRACK[F[p.f].music]}" Kevin MacLeod (incompetech.com) CC BY 4.0`,684,17,"500 $px Heebo,sans-serif",e*.9)}
   if(t>29.5){ctx.fillStyle=`rgba(0,0,0,${clamp((t-29.5)/.45,0,1)})`;ctx.fillRect(0,0,W,H)}}
+/* binoculars: two circles, the rest is black */
+let binoC=null;function bino(ctx,W,H){if(!binoC||binoC.width!==W||binoC.height!==H){binoC=document.createElement("canvas");binoC.width=W;binoC.height=H;const x=binoC.getContext("2d"),r=H*.46;x.fillStyle="#000";x.fillRect(0,0,W,H);x.globalCompositeOperation="destination-out";x.beginPath();x.arc(W/2-r*.78,H/2,r,0,7);x.arc(W/2+r*.78,H/2,r,0,7);x.fill()}ctx.drawImage(binoC,0,0)}
+/* the end card of a punch film: the title lands right after the hit */
+function endCard(ctx,W,H,p,u,put){ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);const a=clamp((u-.12)/.25,0,1)*clamp((CARD-u)/.3,0,1),by=(p.by||"").trim();put(p.title.trim(),by?330:360,110,TFONT,a);if(by)put((/[א-ת]/.test(by)?"סרט של ":"A film by ")+by,440,40,TFONT,a*.85);put("DIRECTOR LAB",660,22,"400 $px 'Bebas Neue',sans-serif",a*.6)}
 
 let AC=null;function audioCtx(){if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();return AC}
 function unlockAudio(){try{const a=audioCtx();if(a.state!=="running")a.resume()}catch(e){}}
@@ -471,20 +541,43 @@ const decode=ab=>new Promise((res,rej)=>{const q=audioCtx().decodeAudioData(ab,r
 async function audioOf(s){if(auds.has(s.id))return auds.get(s.id);let buf=null;const b=await getClip(s.id);if(b)try{buf=await decode(await b.arrayBuffer())}catch(e){}auds.set(s.id,buf);return buf}
 const musM=new Map();async function musBuf(k){if(!musM.has(k)){const r=await fetch("music/"+k+".mp3");if(!r.ok)throw new Error("music");musM.set(k,await decode(await r.arrayBuffer()))}return musM.get(k)}
 function loudOf(buf,t0,len){const sr=buf.sampleRate,a=Math.floor(t0*sr),b=Math.min(buf.length,Math.floor((t0+len)*sr)),n=Math.floor(sr*.05),d=buf.getChannelData(0),W=[];for(let x=a;x+n<=b;x+=n){let q=0;for(let i=x;i<x+n;i++)q+=d[i]*d[i];W.push(q/n)}const w=W.filter(v=>v>1e-7);if(!w.length)return -99;const th=w.reduce((p,v)=>p+v,0)/w.length/10,g=w.filter(v=>v>=th);return 10*Math.log10(g.reduce((p,v)=>p+v,0)/g.length)}
-async function renderAudio(p,board){const sr=48000,OC=window.OfflineAudioContext||window.webkitOfflineAudioContext,oc=new OC(2,Math.ceil(sr*(TOTAL+.4)),sr),snd=board?"music":p.snd;
+async function renderAudio(p,board){const sr=48000,OC=window.OfflineAudioContext||window.webkitOfflineAudioContext,c=clock(p),oc=new OC(2,Math.ceil(sr*(c.total+.4)),sr),snd=board?"music":p.snd;
   const bus=oc.createDynamicsCompressor();bus.threshold.value=-3;bus.knee.value=0;bus.ratio.value=20;bus.attack.value=.002;bus.release.value=.15;bus.connect(oc.destination);
-  if(snd!=="music")for(let i=0;i<N;i++){const s=p.shots[i],buf=await audioOf(s);if(!buf)continue;const off=s.off||0,t=i*SHOT,e=t+SHOT,last=i===N-1,pre=Math.min(.06,t,off),db=loudOf(buf,off,SHOT);
+  if(snd!=="music")for(let i=0;i<c.n;i++){const s=p.shots[i],buf=await audioOf(s);if(!buf)continue;const D=c.d[i],off=s.off||0,t=c.st[i],e=t+D,last=i===c.n-1,pre=Math.min(.06,t,off),db=loudOf(buf,off,D);
     /* the sound of the place is evened out between the shots. A quiet room stays quiet: at most 6 times louder */
     const lv=(db<-80?1:clamp(Math.pow(10,(-20-db)/20),.35,6))*(snd==="both"?.6:1),src=oc.createBufferSource(),g=oc.createGain();src.buffer=buf;
-    g.gain.setValueAtTime(0,t-pre);g.gain.linearRampToValueAtTime(lv,t+.05);g.gain.setValueAtTime(lv,e-(last?.6:.03));g.gain.linearRampToValueAtTime(0,e+(last?-.02:.06));src.connect(g);g.connect(bus);src.start(t-pre,off-pre,SHOT+pre+.06)}
-  if(snd!=="field"){const src=oc.createBufferSource(),g=oc.createGain();src.buffer=await musBuf(F[p.f].music);g.gain.setValueAtTime(.85,0);g.gain.setValueAtTime(.85,27.6);g.gain.linearRampToValueAtTime(0,29.95);src.connect(g);g.connect(bus);src.start(0)}
+    g.gain.setValueAtTime(0,t-pre);g.gain.linearRampToValueAtTime(lv,t+.05);const fo=last?(c.punch?.12:.6):.03;g.gain.setValueAtTime(lv,e-fo);g.gain.linearRampToValueAtTime(0,e+(last?-.02:.06));src.connect(g);g.connect(bus);src.start(t-pre,off-pre,D+pre+.06)}
+  if(snd!=="field"&&c.punch)makeFx(oc,bus,F[p.f].fx,c);
+  else if(snd!=="field"){const src=oc.createBufferSource(),g=oc.createGain();src.buffer=await musBuf(F[p.f].music);g.gain.setValueAtTime(.85,0);g.gain.setValueAtTime(.85,27.6);g.gain.linearRampToValueAtTime(0,29.95);src.connect(g);g.connect(bus);src.start(0)}
   return new Promise((res,rej)=>{oc.oncomplete=e=>res(e.renderedBuffer);const q=oc.startRendering();q&&q.catch&&q.catch(rej)})}
+
+/* ============ PUNCH SOUNDS: made here, no files and no licences ============
+   every sound lands on the cut to shot 3 (T). kinds: sting, rain, ghost, heart, scratch */
+function makeFx(oc,bus,kind,c){const T=c.st[2],sr=oc.sampleRate,out=oc.createGain();out.gain.value=.9;out.connect(bus);
+  const noise=len=>{const b=oc.createBuffer(1,Math.ceil(sr*len),sr),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b};
+  const nz=(t,len,type,f,q,pts)=>{const n=oc.createBufferSource(),fl=oc.createBiquadFilter(),g=oc.createGain();n.buffer=noise(len);fl.type=type;fl.frequency.value=f;fl.Q.value=q||.7;env(g,t,pts);n.connect(fl);fl.connect(g);g.connect(out);n.start(t);n.stop(t+len);return{n,fl,g}};
+  const osc=(t,len,type,f0,f1,pts,lp)=>{const o=oc.createOscillator(),g=oc.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);if(f1)o.frequency.exponentialRampToValueAtTime(f1,t+len);env(g,t,pts);let x=o;if(lp){const fl=oc.createBiquadFilter();fl.type="lowpass";fl.frequency.value=lp;o.connect(fl);x=fl}x.connect(g);g.connect(out);o.start(t);o.stop(t+len);return o};
+  function env(g,t,pts){g.gain.setValueAtTime(0,t);for(const [dt,v] of pts)g.gain.linearRampToValueAtTime(v,t+dt)}
+  const boom=(t,v)=>{osc(t,1.8,"sine",130,38,[[.005,v],[.3,v*.6],[1.8,0]]);nz(t,.5,"lowpass",900,.7,[[.002,v*.9],[.5,0]])};
+  const hit=(t,v)=>{boom(t,v);for(const f of [233,247,349,370])osc(t,1.6,"sawtooth",f,f*.97,[[.01,v*.09],[.25,v*.05],[1.6,0]],2600);nz(t,1.2,"highpass",5000,.7,[[.003,v*.35],[1.2,0]])};
+  const riser=(t0,t1,v)=>{const r=nz(t0,t1-t0,"bandpass",300,4,[[t1-t0-.05,v],[t1-t0,0]]);r.fl.frequency.exponentialRampToValueAtTime(4500,t1)};
+  if(kind==="sting"){riser(.2,T-.02,.35);hit(T,1)}
+  else if(kind==="rain"){const len=c.total;nz(0,len,"highpass",1500,.5,[[.4,.22],[len-.5,.22],[len,0]]);nz(0,len,"lowpass",500,.5,[[.4,.12],[len-.5,.12],[len,0]]);
+    for(let t=.1;t<len-.3;t+=.05+Math.random()*.12)osc(t,.04,"sine",2400+Math.random()*2600,900,[[.002,.03+Math.random()*.05],[.04,0]]);
+    nz(T,2.2,"lowpass",220,.6,[[.01,1],[.4,.7],[2.2,0]]);boom(T,.8);nz(T,.25,"highpass",2500,.7,[[.002,.5],[.25,0]])}
+  else if(kind==="ghost"){for(const f of [55,58.3,82.4])osc(0,T,"sine",f,0,[[.6,.14],[T-.08,.2],[T,0]]);osc(.3,T-.3,"sine",880,0,[[.4,0],[T-.6,.025],[T-.3,0]]);
+    osc(T,1.2,"sawtooth",1400,700,[[.01,.12],[1.2,0]],5000);osc(T,1.2,"sawtooth",1480,760,[[.01,.1],[1.2,0]],5000);hit(T,.9)}
+  else if(kind==="heart"){const beat=t=>{osc(t,.18,"sine",70,40,[[.01,.9],[.18,0]]);osc(t+.16,.16,"sine",62,38,[[.01,.6],[.16,0]])};let t=.15,gap=.9;while(t<T-.35){beat(t);t+=gap;gap=Math.max(.42,gap*.86)}
+    boom(T,.7);for(const f of [65.4,98,155.6,196])osc(T,c.total-T,"triangle",f,0,[[.05,.11],[c.total-T-.6,.08],[c.total-T,0]],1200)}
+  else if(kind==="scratch"){nz(.1,T-.1,"bandpass",400,.8,[[.3,.06],[T-.15,.06],[T-.1,0]]);
+    const o=osc(T-.12,.35,"sawtooth",900,0,[[.01,.35],[.35,0]],3000);o.frequency.setValueAtTime(900,T-.12);o.frequency.linearRampToValueAtTime(250,T-.02);o.frequency.linearRampToValueAtTime(1200,T+.1);o.frequency.linearRampToValueAtTime(150,T+.22);
+    nz(T-.12,.35,"bandpass",1800,2,[[.01,.4],[.35,0]]);osc(T+.5,.5,"sine",330,0,[[.01,.25],[.5,0]]);osc(T+1.1,.7,"sine",262,0,[[.01,.25],[.7,0]]);osc(T+1.75,1.2,"sine",196,0,[[.01,.25],[1.2,0]])}}
 
 const Player={vids:new Map(),run:null,
   stop(){if(this.run)this.run.stop()},
   async prep(p){for(const s of p.shots){if(!s.has)continue;const u=await clipURL(s.id);if(!u)throw new Error("clip "+s.id);let v=this.vids.get(s.id);if(!v){v=document.createElement("video");v.muted=true;v.playsInline=true;v.setAttribute("playsinline","");v.preload="auto";v.src=u;this.vids.set(s.id,v)}await meta(v);v.pause();await seek(v,s.off||0)}},
   /* plays the film on a canvas. rec = also records it, so the first screening is the export */
-  async play(p,cv,{rec=false,board=false,onTime}={}){this.stop();let dead=false;this.run={stop:()=>{dead=true}};await fontsReady;const imgs=board?await Promise.all(ART[p.f].map((_,i)=>artImg(p.f,i))):null;if(!board)await this.prep(p);
+  async play(p,cv,{rec=false,board=false,onTime}={}){this.stop();const c=clock(p),TOTAL=c.total;let dead=false;this.run={stop:()=>{dead=true}};await fontsReady;const imgs=board?await Promise.all(ART[p.f].map((_,i)=>artImg(p.f,i))):null;if(!board)await this.prep(p);
     const ac=audioCtx();await lim(ac.resume().catch(()=>{}),1500);const buf=await renderAudio(p,board);if(dead)return{done:false};
     const ctx=cv.getContext("2d"),W=cv.width,H=cv.height,out=ac.createGain();out.connect(ac.destination);let mr=null,chunks=[],mime="";
     drawFrame(ctx,W,H,p,0,imgs,board);
@@ -496,7 +589,7 @@ const Player={vids:new Map(),run:null,
         if(mr&&mr.state!=="inactive"){mr.onstop=fin;mr.stop()}else fin()};
       this.run={stop:()=>end(false)};
       const loop=()=>{if(ended)return;const t=ac.currentTime-t0;if(t>=TOTAL){drawFrame(ctx,W,H,p,TOTAL-.001,imgs,board);end(true);return}
-        if(t>=0){const i=Math.min(N-1,Math.floor(t/SHOT));if(i!==cur){cur=i;if(on)on.pause();const s=p.shots[i];on=!board&&s.has?this.vids.get(s.id):null;if(on){const into=t-i*SHOT;if(into>.15)try{on.currentTime=(s.off||0)+into}catch(e){}on.play().catch(()=>{})}}drawFrame(ctx,W,H,p,t,imgs,board);onTime&&onTime(t)}
+        if(t>=0){const i=shotAt(c,t);if(i!==cur){cur=i;if(on)on.pause();const s=p.shots[i];on=!board&&s.has?this.vids.get(s.id):null;if(on){const into=t-c.st[i];if(into>.15)try{on.currentTime=(s.off||0)+into}catch(e){}on.play().catch(()=>{})}}drawFrame(ctx,W,H,p,t,imgs,board);onTime&&onTime(t)}
         id=requestAnimationFrame(loop)};id=requestAnimationFrame(loop)})}};
 
 /* ============ MOVING AROUND: the phone's back button always works ============ */
@@ -507,9 +600,10 @@ addEventListener("popstate",e=>show(e.state||{v:"home"}));
 function show(s){$("#toast").classList.remove("on");Cam.close();Play.close();$("#sheet").hidden=true;menu(false);S0=s;P=s.pid?PR[s.pid]||null:null;if(s.pid&&!P)s=S0={v:"home"};
   if(s.v==="cam")Cam.open(s.i);else if(s.v==="play")Play.open(s.board);else{({home:vHome,films:vFilms,mine:vMine,script:vScript}[s.v]||vHome)();scrollTo(0,0)}}
 
-/* the 30-second ring: six parts of five seconds */
-function ring(p,txt,part){const q=i=>{const a=(i*60-88)*Math.PI/180,b=((i+1)*60-92)*Math.PI/180;return `M${50+42*Math.cos(a)} ${50+42*Math.sin(a)}A42 42 0 0 1 ${50+42*Math.cos(b)} ${50+42*Math.sin(b)}`};
-  return `<svg viewBox="0 0 100 100" role="img" aria-label="${done(p)} מתוך 6 שוטים צולמו">${p.shots.map((s,i)=>`<path d="${q(i)}" fill="none" stroke="${s.has?"#F0A94C":"rgba(255,246,236,.24)"}" stroke-width="10"/>`+(i===part?`<path id="ringP" d="${q(i)}" fill="none" stroke="#E5392B" stroke-width="10" stroke-dasharray="41" stroke-dashoffset="41"/>`:"")).join("")}${txt!==""?`<text x="50" y="53" dominant-baseline="central" text-anchor="middle" font-family="Bebas Neue" font-size="38" fill="#FFF6EC">${txt}</text>`:""}</svg>`}
+/* the ring: one part for every shot */
+const ringL=p=>2*Math.PI*42*(360/p.shots.length-4)/360;
+function ring(p,txt,part){const n=p.shots.length,A=360/n,L=ringL(p),q=i=>{const a=(i*A-88)*Math.PI/180,b=((i+1)*A-92)*Math.PI/180;return `M${50+42*Math.cos(a)} ${50+42*Math.sin(a)}A42 42 0 0 1 ${50+42*Math.cos(b)} ${50+42*Math.sin(b)}`};
+  return `<svg viewBox="0 0 100 100" role="img" aria-label="${done(p)} מתוך ${n} שוטים צולמו">${p.shots.map((s,i)=>`<path d="${q(i)}" fill="none" stroke="${s.has?"#F0A94C":"rgba(255,246,236,.24)"}" stroke-width="10"/>`+(i===part?`<path id="ringP" d="${q(i)}" fill="none" stroke="#E5392B" stroke-width="10" stroke-dasharray="${L}" stroke-dashoffset="${L}"/>`:"")).join("")}${txt!==""?`<text x="50" y="53" dominant-baseline="central" text-anchor="middle" font-family="Bebas Neue" font-size="38" fill="#FFF6EC">${txt}</text>`:""}</svg>`}
 const thumb=(p,i)=>p.shots[i].has&&p.shots[i].still?`<img src="${p.shots[i].still}" alt="">`:pic(ART[p.f][i]);
 const topBar=`<div class="top"><button class="ib" data-back aria-label="חזרה">${I.back}</button><button class="ib" data-menu aria-label="תפריט">${I.menu}</button></div>`;
 function view(html,cls){const m=$("main");m.className=cls||"";m.innerHTML=html}
@@ -521,14 +615,15 @@ $("main").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)
   else if(d.shot)shotTap(+d.shot);else if("board" in d)go("play",{pid:P.pid,board:1});else if("screen" in d)go("play",{pid:P.pid})});
 function vHome(){const l=myFilms(),x=l[0],n=x?done(x):0,many=l.length>1;view(`<div class="gpic">${pic(ART.box[0])}</div><div class="fr"></div><span class="rec">REC</span><button class="ib" data-menu aria-label="תפריט">${I.menu}</button>
   <div class="gbody"><h1 class="logo">DIRECTOR<em>LAB</em></h1><div class="tag">30 SECONDS. YOUR FILM.</div><p class="lead">שורה אחת. שוט אחד. <b>בסוף יש סרט.</b></p>
-  ${x?`<button class="cta" ${many?'data-go="mine"':`data-open="${x.pid}"`}><span>${many?"הסרטים שלי":n<N?"ממשיכים לצלם":"הסרט שלי"}<small>${many?l.length+" סרטים":esc(x.title)+(n<N?` · ${n} מתוך 6 שוטים`:"")}</small></span></button>`:""}
+  ${x?`<button class="cta" ${many?'data-go="mine"':`data-open="${x.pid}"`}><span>${many?"הסרטים שלי":n<x.shots.length?"ממשיכים לצלם":"הסרט שלי"}<small>${many?l.length+" סרטים":esc(x.title)+(n<x.shots.length?` · ${n} מתוך ${x.shots.length} שוטים`:"")}</small></span></button>`:""}
   <button class="cta ${x?"line":""}" data-go="films">סרט חדש</button><div class="by"><span>by</span><img src="icons/alab-logo.png" alt="G.Z aLAB"></div></div>`,"gate")}
-function vFilms(){view(`${topBar}<h1>איזה סרט מצלמים?</h1><p style="margin-top:6px">שישה שוטים של 5 שניות. בלי מילים ובלי עריכה.</p>${FILMS.filter(f=>!f.off).map(f=>`<button class="film" data-film="${f.id}">${pic(ART[f.id][0])}<span class="ct"><span class="pill">${f.genre}</span><b>${f.name}</b><small>${f.hook}</small></span></button>`).join("")}`)}
-function vMine(){view(`${topBar}<h1>הסרטים שלי</h1>${myFilms().map(p=>`<div class="mine"><button data-open="${p.pid}"><span class="pc">${thumb(p,0)}</span><span><b>${esc(p.title)}</b><small>${done(p)<N?`${done(p)} מתוך 6 שוטים`:p.film?"הסרט מוכן":"מוכן להקרנה"}</small></span></button><button class="ib" data-del="${p.pid}" aria-label="מחיקת ${esc(p.title)}">${I.bin}</button></div>`).join("")}<button class="cta" data-go="films" style="margin-top:18px">סרט חדש</button>`)}
-function vScript(){const f=F[P.f],n=nextOf(P),all=n<0;view(`${topBar}<div class="hd"><div><small>${f.genre}</small><h1>${esc(P.title)}</h1></div>${ring(P,all?"30":done(P)*SHOT)}</div>
+function vFilms(){const card=f=>`<button class="film" data-film="${f.id}">${pic(ART[f.id][f.durs?2:0])}<span class="ct"><span class="pill">${f.genre}</span><b>${f.name}</b><small>${f.hook}</small></span></button>`;
+  view(`${topBar}<h1>איזה סרט מצלמים?</h1><p style="margin-top:6px">שישה שוטים של 5 שניות. בלי מילים ובלי עריכה.</p>${FILMS.filter(f=>!f.off&&!f.durs).map(card).join("")}<div class="pz"><h2>3 שוטים. פאנץ'.</h2><p>קלוז אפ, מה רואים, ומכה. 8 שניות לריל.</p></div>${FILMS.filter(f=>!f.off&&f.durs).map(card).join("")}`)}
+function vMine(){view(`${topBar}<h1>הסרטים שלי</h1>${myFilms().map(p=>`<div class="mine"><button data-open="${p.pid}"><span class="pc">${thumb(p,0)}</span><span><b>${esc(p.title)}</b><small>${done(p)<p.shots.length?`${done(p)} מתוך ${p.shots.length} שוטים`:p.film?"הסרט מוכן":"מוכן להקרנה"}</small></span></button><button class="ib" data-del="${p.pid}" aria-label="מחיקת ${esc(p.title)}">${I.bin}</button></div>`).join("")}<button class="cta" data-go="films" style="margin-top:18px">סרט חדש</button>`)}
+function vScript(){const f=F[P.f],n=nextOf(P),all=n<0,c=clock(P),sec=P.shots.reduce((a,s,i)=>a+(s.has?c.d[i]:0),0);view(`${topBar}<div class="hd"><div><small>${f.genre}</small><h1>${esc(P.title)}</h1></div>${ring(P,sec)}</div>
   <div class="need"><div><b>צריך:</b> ${f.props}.</div><div><b>איפה:</b> ${f.place}.</div><div><b>מי:</b> ${f.people}.</div><div class="prep"><b>הסוד:</b> ${f.prep}</div></div>
   <div class="ls">${f.shots.map((s,i)=>{const h=P.shots[i].has;return `<button class="ln ${i===n?"on":!h?"lock":""}" data-shot="${i}"><span class="pc">${thumb(P,i)}</span><span><b>${s.s}</b><small>${s.d}</small></span><u>${h?I.ok:i+1}</u></button>`}).join("")}</div>
-  <div class="insp"><b>השראה: ${f.insp[0]}</b>${f.insp[1]}</div><button class="txt" data-board style="margin-bottom:8px">לראות את הסרט בציורים, 30 שניות</button>
+  <div class="insp"><b>השראה: ${f.insp[0]}</b>${f.insp[1]}</div><button class="txt" data-board style="margin-bottom:8px">לראות את הסרט בציורים, ${Math.round(c.total)} שניות</button>
   <div class="acts"><button class="cta" ${all?"data-screen":`data-shot="${n}"`}>${all?"להקרנה":`מצלמים את שוט ${n+1}`}</button></div>`)}
 function shotTap(i){const n=nextOf(P);if(P.shots[i].has){ask(`שוט ${i+1}`,`${F[P.f].shots[i].s}<br>צילום חדש יחליף את הקודם רק אחרי שתאשרו אותו.`,"לצלם שוב",()=>go("cam",{pid:P.pid,i}),true);return}if(i!==n){toast(`מצלמים לפי הסדר. עכשיו שוט ${n+1}.`);return}go("cam",{pid:P.pid,i})}
 /* ============ CAMERA ============ */
@@ -536,7 +631,7 @@ const ROT='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="8" width
 const Cam={on:false,st:"",stream:null,facing:"environment",tok:0,
   open(i){this.on=true;this.i=i;this.take=null;const f=F[P.f],s=f.shots[i],el=$("#cam");el.hidden=false;document.body.style.overflow="hidden";wakeOn();
     const src=s.same&&P.shots[s.same-1],g=src&&src.still;if(src&&src.face)this.facing=src.face;
-    el.innerHTML=`<div id="stage"><video id="cv" playsinline muted autoplay></video>${g?`<img id="ghost" src="${g}" alt="">`:""}<div class="shade"></div><div class="fr"></div><span class="rec" id="cRec" hidden>REC</span>${g?`<span id="cGl">מנחה שקוף · שוט ${s.same}</span>`:""}<div id="cNum">שוט ${i+1} מתוך 6</div><div id="cPic">${pic(ART[P.f][i])}</div><div id="cTxt"><b>${s.s}</b><small>${s.d}</small></div><div id="cBig" hidden></div><div id="cMsg" hidden></div><div id="cRv" class="rv" hidden><button class="cta" id="keep">${P.shots[i].has?"להחליף":i===N-1?"יש לנו סרט":"מעולה, לשוט הבא"}</button><button class="cta line" id="redo">עוד טייק</button></div></div>
+    el.innerHTML=`<div id="stage"><video id="cv" playsinline muted autoplay></video>${g?`<img id="ghost" src="${g}" alt="">`:""}<div class="shade"></div><div class="fr"></div><span class="rec" id="cRec" hidden>REC</span>${g?`<span id="cGl">מנחה שקוף · שוט ${s.same}</span>`:""}${s.mask==="bino"?'<svg id="cMask" viewBox="0 0 160 90" preserveAspectRatio="none" aria-hidden="true"><defs><mask id="cmk"><rect width="160" height="90" fill="#fff"/><circle cx="47.7" cy="45" r="41.4"/><circle cx="112.3" cy="45" r="41.4"/></mask></defs><rect width="160" height="90" fill="#000" opacity=".55" mask="url(#cmk)"/></svg>':""}<div id="cNum">שוט ${i+1} מתוך ${P.shots.length}</div><div id="cPic">${pic(ART[P.f][i])}</div><div id="cTxt"><b>${s.s}</b><small>${s.d}</small></div><div id="cBig" hidden></div><div id="cMsg" hidden></div><div id="cRv" class="rv" hidden><button class="cta" id="keep">${P.shots[i].has?"להחליף":i===P.shots.length-1?"יש לנו סרט":"מעולה, לשוט הבא"}</button><button class="cta line" id="redo">עוד טייק</button></div></div>
     <div class="side"><button class="ib" id="cX" aria-label="סגירת המצלמה">${I.x}</button><button id="shut" aria-label="צילום">${ring(P,"",i)}<i></i></button><div class="g">${g?`<button class="ib" id="cGh" aria-label="הצגת הפריים של שוט ${s.same}">${I.ghost}</button>`:`<button class="ib" id="cFl" aria-label="החלפת מצלמה">${I.flip}</button>`}<button class="ib" id="cTip" aria-label="טיפ">${I.tip}</button></div></div><div id="rot" hidden>${ROT}<h2>מסובבים את הטלפון לרוחב</h2><p>הסרט לרוחב, כמו בקולנוע.<br>המסך לא מסתובב? מבטלים את נעילת הסיבוב בטלפון.</p><button class="cta line" id="rotX" style="width:auto">חזרה לתסריט</button></div>`;
     $("#cX").onclick=$("#rotX").onclick=back;$("#shut").onclick=()=>this.tap();$("#redo").onclick=()=>this.again();$("#keep").onclick=()=>this.keep();
     $("#cTip").onclick=()=>{if(this.st==="ready")this.msg(`<h2>${s.s}</h2><p>${s.t}</p>`,"הבנתי")};
@@ -561,21 +656,21 @@ const Cam={on:false,st:"",stream:null,facing:"environment",tok:0,
   beep(f,len){try{const a=audioCtx(),o=a.createOscillator(),g=a.createGain(),t=a.currentTime;o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+len)}catch(e){}},
   tap(){if(this.st==="count"||this.st==="rec"){this.cancel();return}if(this.st!=="ready")return;if(!this.live()||!$("#cv").videoWidth){toast("המצלמה נפתחת…");return}
     $("#cMsg").hidden=true;this.state("count");let n=3;const tick=()=>{if(this.st!=="count")return;if(!n){this.rec();return}$("#cBig").textContent=n;this.beep(n===1?990:660,.12);n--;this.ct=setTimeout(tick,850)};tick()},
-  cancel(m){clearTimeout(this.ct);clearTimeout(this.et);cancelAnimationFrame(this.raf);const r=this.mr;this.mr=null;if(r&&r.state!=="inactive")try{r.stop()}catch(e){}const q=$("#ringP");if(q)q.setAttribute("stroke-dashoffset",41);const n=$("#shut i");if(n)n.textContent="";if(this.on)this.state("ready");if(m)toast(m,4000)},
+  cancel(m){clearTimeout(this.ct);clearTimeout(this.et);cancelAnimationFrame(this.raf);const r=this.mr;this.mr=null;if(r&&r.state!=="inactive")try{r.stop()}catch(e){}const q=$("#ringP");if(q)q.setAttribute("stroke-dashoffset",ringL(P));const n=$("#shut i");if(n)n.textContent="";if(this.on)this.state("ready");if(m)toast(m,4000)},
   rec(){if(!this.live()){this.cancel("המצלמה נסגרה. פותחים אותה שוב.");this.start();return}const mime=pickMime(this.stream.getAudioTracks().length>0);if(mime===null){this.cancel("הדפדפן הזה לא יודע להקליט וידאו.");return}
     const chunks=[],v=$("#cv");let r;try{r=new MediaRecorder(this.stream,mime?{mimeType:mime,videoBitsPerSecond:12e6}:{})}catch(e){this.cancel("המצלמה נתקעה. מצלמים שוב.");this.start();return}
     /* a little before and after the five seconds is recorded too: no missing frames at the cut */
-    this.mr=r;let t0=0,still=null;const L=5.6,OFF=.25;this.state("rec");
-    const began=()=>{if(t0||this.mr!==r)return;t0=performance.now();this.et=setTimeout(()=>{if(r.state!=="inactive")r.stop()},L*1000);const tick=()=>{if(this.mr!==r)return;const t=(performance.now()-t0)/1000-OFF,k=clamp(t/SHOT,0,1);$("#ringP").setAttribute("stroke-dashoffset",41*(1-k));$("#shut i").textContent=clamp(Math.ceil(SHOT-t),1,SHOT);
-        if(!still&&t>1&&v.videoWidth){const c=document.createElement("canvas");c.width=480;c.height=270;cover(c.getContext("2d"),v,v.videoWidth,v.videoHeight,480,270);still=c.toDataURL("image/jpeg",.7)}this.raf=requestAnimationFrame(tick)};tick()};
+    const D=clock(P).d[this.i];this.mr=r;let t0=0,still=null;const L=D+.6,OFF=.25;this.state("rec");
+    const began=()=>{if(t0||this.mr!==r)return;t0=performance.now();this.et=setTimeout(()=>{if(r.state!=="inactive")r.stop()},L*1000);const tick=()=>{if(this.mr!==r)return;const t=(performance.now()-t0)/1000-OFF,k=clamp(t/D,0,1);$("#ringP").setAttribute("stroke-dashoffset",ringL(P)*(1-k));$("#shut i").textContent=clamp(Math.ceil(D-t),1,D);
+        if(!still&&t>Math.min(1,D/2)&&v.videoWidth){const c=document.createElement("canvas");c.width=480;c.height=270;cover(c.getContext("2d"),v,v.videoWidth,v.videoHeight,480,270);still=c.toDataURL("image/jpeg",.7)}this.raf=requestAnimationFrame(tick)};tick()};
     r.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};r.onerror=()=>{if(this.mr===r)this.cancel("הצילום נתקע. מצלמים שוב.")};r.onstart=began;
     r.onstop=()=>{if(this.mr!==r)return;this.mr=null;clearTimeout(this.et);cancelAnimationFrame(this.raf);const len=t0?(performance.now()-t0)/1000:0,blob=new Blob(chunks,{type:(r.mimeType||mime||"video/webm").split(";")[0]});$("#shut i").textContent="";
-      if(!blob.size||!still||len<SHOT+OFF){this.cancel("הצילום נקטע באמצע. מצלמים שוב.");if(!this.live())this.start();return}
+      if(!blob.size||!still||len<D+OFF){this.cancel("הצילום נקטע באמצע. מצלמים שוב.");if(!this.live())this.start();return}
       this.beep(660,.2);try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}this.review({blob,still,off:OFF})};
     try{r.start(500)}catch(e){this.cancel("המצלמה נתקעה. מצלמים שוב.");this.start();return}setTimeout(began,400)},
   review(t){this.take=t;this.state("review");const v=$("#cv");v.style.visibility="hidden";t.url=URL.createObjectURL(t.blob);const e=document.createElement("video");e.id="tk";e.src=t.url;e.playsInline=true;e.setAttribute("playsinline","");e.loop=true;v.after(e);e.play().catch(()=>{e.muted=true;e.play().catch(()=>{})})},
   clear(){const e=$("#tk");if(e){e.pause();e.remove()}if(this.take){URL.revokeObjectURL(this.take.url);this.take=null}const v=$("#cv");if(v)v.style.visibility=""},
-  again(){this.clear();this.state("ready");$("#ringP").setAttribute("stroke-dashoffset",41);if(!this.live())this.start();else $("#cv").play().catch(()=>{})},
+  again(){this.clear();this.state("ready");$("#ringP").setAttribute("stroke-dashoffset",ringL(P));if(!this.live())this.start();else $("#cv").play().catch(()=>{})},
   async keep(){const t=this.take;if(!t||this.busy)return;this.busy=true;const p=P,i=this.i,s=p.shots[i],re=s.has;try{await putClip(s.id,t.blob);Object.assign(s,{has:true,still:t.still,off:t.off,face:this.facing});dropFilm(p);saveAll()}finally{this.busy=false}if(!this.on||P!==p)return;
     if(re){back();setTimeout(()=>toast("השוט הוחלף ✓"),300);return}const n=nextOf(p);if(n<0){go("play",{pid:p.pid},true);return}this.hand=this.live();go("cam",{pid:p.pid,i:n},true)},
   /* hand = the next shot follows at once, the camera stays open */
@@ -592,14 +687,14 @@ const Play={on:false,
   async lookUI(){const p=P,s=p.shots.find(x=>x.has&&x.still),im=s?await loadImg(s.still).catch(()=>null):null,c=$("#lkC");if(!c)return;const x=c.getContext("2d"),draw=()=>{x.fillStyle="#000";x.fillRect(0,0,192,108);if(im)cover(x,im,im.width,im.height,192,108);if(im)applyCon(x,192,108,im,im.width,im.height,conOf(p));applyLook(x,192,108,F[p.f].music,lookOf(p)/100)};draw();
     $("#lk").oninput=e=>{p.look=+e.target.value;$("#lkN").textContent=p.look;draw()};$("#lk").onchange=$("#cn").onchange=()=>saveAll();$("#cn").oninput=e=>{p.con=+e.target.value;$("#cnN").textContent=p.con;draw()}},
   intro(){const pn=$("#pan");pn.hidden=false;$("#skip").hidden=true;this.still();pn.innerHTML=`<button class="ib x" id="pX" aria-label="חזרה לתסריט">${I.x}</button><div><h1>הקרנת בכורה</h1><div class="fs"><label>שם הסרט<input id="iT" maxlength="28" autocomplete="off" value="${esc(P.title)}"></label><label>סרט של<input id="iB" maxlength="30" autocomplete="off" placeholder="השם שלך" value="${esc(P.by)}"></label></div>
-      <div class="fs three"><div><span class="lab">פסקול</span><div class="seg" id="sg">${[["both","מוזיקה ושטח"],["music","רק מוזיקה"],["field","רק שטח"]].map(([k,t])=>`<button data-k="${k}" class="${P.snd===k?"on":""}">${t}</button>`).join("")}</div></div><div class="look"><canvas id="lkC" width="192" height="108"></canvas><div class="sl"><label>מראה <b id="lkN">${lookOf(P)}</b><input type="range" id="lk" min="0" max="100" step="5" value="${lookOf(P)}" aria-label="מראה: צבע עדין לפי הז'אנר ווינייטה"></label><label>קונטרסט <b id="cnN">${conOf(P)}</b><input type="range" id="cn" min="-100" max="100" step="10" value="${conOf(P)}" aria-label="קונטרסט"></label></div></div><div><span class="lab">איכות</span><div class="seg" id="sq">${[["hd","גבוהה 1080"],["sd","קלה 720"]].map(([k,t])=>`<button data-k="${k}" class="${(P.q||"hd")===k?"on":""}">${t}</button>`).join("")}</div></div></div>
-      <button class="cta" id="pGo">להקרין</button><p style="margin-top:10px;font-size:16px">30 שניות. לא יוצאים מהאפליקציה עד הסוף, והסרט נשמר לבד.</p></div>`;
+      <div class="fs three"><div><span class="lab">פסקול</span><div class="seg" id="sg">${(F[P.f].durs?[["both","אפקט ושטח"],["music","רק אפקט"],["field","רק שטח"]]:[["both","מוזיקה ושטח"],["music","רק מוזיקה"],["field","רק שטח"]]).map(([k,t])=>`<button data-k="${k}" class="${P.snd===k?"on":""}">${t}</button>`).join("")}</div></div><div class="look"><canvas id="lkC" width="192" height="108"></canvas><div class="sl"><label>מראה <b id="lkN">${lookOf(P)}</b><input type="range" id="lk" min="0" max="100" step="5" value="${lookOf(P)}" aria-label="מראה: צבע עדין לפי הז'אנר ווינייטה"></label><label>קונטרסט <b id="cnN">${conOf(P)}</b><input type="range" id="cn" min="-100" max="100" step="10" value="${conOf(P)}" aria-label="קונטרסט"></label></div></div><div><span class="lab">איכות</span><div class="seg" id="sq">${[["hd","גבוהה 1080"],["sd","קלה 720"]].map(([k,t])=>`<button data-k="${k}" class="${(P.q||"hd")===k?"on":""}">${t}</button>`).join("")}</div></div></div>
+      <button class="cta" id="pGo">להקרין</button><p style="margin-top:10px;font-size:16px">${Math.round(clock(P).total)} שניות. לא יוצאים מהאפליקציה עד הסוף, והסרט נשמר לבד.</p></div>`;
     $("#pX").onclick=back;$("#iT").oninput=e=>{P.title=e.target.value;saveAll()};$("#iB").oninput=e=>{P.by=e.target.value;try{localStorage.setItem("directorlab.by",P.by)}catch(x){}saveAll()};
     const sg=(id,fn)=>$(id).onclick=e=>{const b=e.target.closest("button");if(!b)return;fn(b.dataset.k);saveAll();$(id).querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b))};sg("#sg",k=>P.snd=k);sg("#sq",k=>P.q=k);this.lookUI();$("#pGo").onclick=()=>this.roll()},
   async roll(){if(this.rolling)return;const p=P,cv=$("#scr"),board=this.board,hd=!board&&(p.q||"hd")==="hd";if(!board&&(pickMime(true)===null||!cv.captureStream)){info("אי אפשר לשמור סרט כאן","<p>הדפדפן הזה לא יודע להקליט וידאו. באייפון פותחים ב-Safari, ובאנדרואיד ב-Chrome.</p>");return}
     if(!p.title.trim()){p.title=F[p.f].name;saveAll()}if(document.activeElement)document.activeElement.blur();
     this.rolling=true;cv.width=hd?1920:1280;cv.height=hd?1080:720;$("#pan").hidden=true;$("#skip").hidden=false;const bar=$("#bar");bar.style.width=0;wakeOn();let r;
-    try{r=await Player.play(p,cv,{board,rec:!board,onTime:t=>{if(board)bar.style.width=t/TOTAL*100+"%"}})}catch(e){console.error(e);r={done:false,err:e};Player.run=null}this.rolling=false;wakeOff();
+    try{r=await Player.play(p,cv,{board,rec:!board,onTime:t=>{if(board)bar.style.width=t/clock(p).total*100+"%"}})}catch(e){console.error(e);r={done:false,err:e};Player.run=null}this.rolling=false;wakeOff();
     if(!cv.isConnected)return;
     if(board){if(r.err){back();setTimeout(()=>toast("ההקרנה לא נטענה. בודקים את החיבור ומנסים שוב.",4000),300);return}if(!r.done){back();return}const pn=$("#pan");pn.hidden=false;$("#skip").hidden=true;pn.innerHTML=`<div><h1>${esc(p.title)}</h1><p class="by">ככה זה בציורים. עכשיו תורכם.</p><div class="row"><button class="cta" id="bX">לתסריט</button><button class="cta line" id="bA">שוב</button></div></div>`;$("#bX").onclick=back;$("#bA").onclick=()=>this.roll();return}
     if(!r.done||!r.blob||!r.blob.size){this.intro();toast(r.err?"ההקרנה נתקעה. מנסים שוב.":"ההקרנה נעצרה, והסרט עוד לא נשמר.",4000);return}
@@ -628,7 +723,7 @@ let installEvt=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault(
 const isInstalled=()=>{try{return matchMedia("(display-mode: standalone)").matches||navigator.standalone===true}catch(e){return false}};
 const MI={mine:ico('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4"/>'),home:ico('<path d="M3 11l9-7 9 7M5 10v10h14V10"/>'),share:ico('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>'),install:ico('<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7v7M9 11l3 3 3-3M10.5 18.5h3"/>'),update:ico('<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>'),about:ico('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/>')};
 function menu(on){if(on){const it=(g,b,s)=>`<button class="mi" data-go="${g}">${MI[g]}<span><b>${b}</b><small>${s}</small></span></button>`;
-    const l=myFilms();$("#drawer").innerHTML=it("home","בית","התחלה וסרט חדש")+it("mine",l.length===1?"הסרט שלי":"הסרטים שלי",!l.length?"עוד אין. מתחילים בסרט חדש":l.length===1?esc(l[0].title)+(done(l[0])<N?` · ${done(l[0])} מתוך 6 שוטים`:""):l.length+" סרטים")+it("install","הורדת האייקון לטלפון",isInstalled()?"כבר מותקן כאן. ככה מוסיפים למכשיר נוסף":"או לטאבלט. נפתח כמו אפליקציה")+it("share","שיתוף","שליחת הקישור לאפליקציה")+it("update","עדכון האפליקציה","גרסה "+VERSION)+it("about","אודות ופרטיות","איך זה עובד, מוזיקה וקרדיטים")+`<div class="mfoot">גרסה ${VERSION} · ${APP_DATE} · אב-טיפוס<br>© כל הזכויות שמורות · <span dir="ltr">G.Z aLAB</span></div>`}
+    const l=myFilms();$("#drawer").innerHTML=it("home","בית","התחלה וסרט חדש")+it("mine",l.length===1?"הסרט שלי":"הסרטים שלי",!l.length?"עוד אין. מתחילים בסרט חדש":l.length===1?esc(l[0].title)+(done(l[0])<l[0].shots.length?` · ${done(l[0])} מתוך ${l[0].shots.length} שוטים`:""):l.length+" סרטים")+it("install","הורדת האייקון לטלפון",isInstalled()?"כבר מותקן כאן. ככה מוסיפים למכשיר נוסף":"או לטאבלט. נפתח כמו אפליקציה")+it("share","שיתוף","שליחת הקישור לאפליקציה")+it("update","עדכון האפליקציה","גרסה "+VERSION)+it("about","אודות ופרטיות","איך זה עובד, מוזיקה וקרדיטים")+`<div class="mfoot">גרסה ${VERSION} · ${APP_DATE} · אב-טיפוס<br>© כל הזכויות שמורות · <span dir="ltr">G.Z aLAB</span></div>`}
   $("#drawer").classList.toggle("on",on);$("#scrim").hidden=!on}
 $("#scrim").onclick=()=>menu(false);addEventListener("keydown",e=>{if(e.key==="Escape"){menu(false);$("#sheet").hidden=true}});
 const SH_I='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5aa2ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px" aria-label="כפתור השיתוף"><path d="M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg>';
@@ -641,13 +736,13 @@ $("#drawer").onclick=async e=>{const b=e.target.closest("[data-go]");if(!b)retur
   else if(g==="share"){try{if(navigator.share){await navigator.share({title:"DIRECTOR LAB",text:"שישה שוטים, 30 שניות, ובסוף יש סרט.",url:APP_URL});return}}catch(x){if(x&&x.name==="AbortError")return}try{await navigator.clipboard.writeText(APP_URL);toast("הקישור הועתק")}catch(x){toast(APP_URL,5000)}}
   else if(g==="install"){if(installEvt&&!isInstalled()){const p=installEvt;installEvt=null;p.prompt()}else installSheet()}
   else if(g==="update")checkUpdate();
-  else if(g==="about")info("אודות ופרטיות",`<p><b dir="ltr">DIRECTOR LAB</b>: בוחרים תסריט, מצלמים שישה שוטים של 5 שניות לפי הסדר, ויוצא סרט של 30 שניות. אין עריכה ואין חיתוך. שוט לא טוב? מצלמים אותו שוב.</p><p><b>פרטיות:</b> הצילומים נשמרים רק במכשיר. שום דבר לא נשלח לשרת. מצלמים רק מי שיודע ומסכים, וילדים של אחרים רק באישור ההורים.</p><p><b>מוזיקה:</b> "Constance", "Mischief Maker", "For the Fallen" מאת Kevin MacLeod (<span dir="ltr">incompetech.com</span>), ברישיון <span dir="ltr">Creative Commons: By Attribution 4.0</span>. הקטעים קוצרו, והקרדיט נכנס לבד לסוף הסרט.</p><p dir="ltr" style="text-align:right">© 2026 G.Z aLAB</p>`)};
+  else if(g==="about")info("אודות ופרטיות",`<p><b dir="ltr">DIRECTOR LAB</b>: בוחרים תסריט, מצלמים שישה שוטים של 5 שניות לפי הסדר, ויוצא סרט של 30 שניות. יש גם סרטוני פאנץ': 3 שוטים, 8 שניות. אין עריכה ואין חיתוך. שוט לא טוב? מצלמים אותו שוב.</p><p><b>פרטיות:</b> הצילומים נשמרים רק במכשיר. שום דבר לא נשלח לשרת. מצלמים רק מי שיודע ומסכים, וילדים של אחרים רק באישור ההורים.</p><p><b>מוזיקה:</b> "Constance", "Mischief Maker", "For the Fallen" מאת Kevin MacLeod (<span dir="ltr">incompetech.com</span>), ברישיון <span dir="ltr">Creative Commons: By Attribution 4.0</span>. הקטעים קוצרו, והקרדיט נכנס לבד לסוף הסרט. האפקטים בסרטוני הפאנץ' נוצרים באפליקציה עצמה.</p><p dir="ltr" style="text-align:right">© 2026 G.Z aLAB</p>`)};
 function checkUpdate(){if(!navigator.onLine){toast("אין חיבור לאינטרנט.");return}toast("בודקים עדכון…");fetch("index.html?check="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=t.match(/const VERSION="([^"]+)"/);if(!m)throw 0;if(m[1]===VERSION){toast("זאת הגרסה הכי חדשה ("+VERSION+") ✓");return}toast("מעדכנים לגרסה "+m[1]+"… הצילומים נשמרים.",4000);const d=()=>setTimeout(()=>location.reload(),1200);navigator.serviceWorker?navigator.serviceWorker.getRegistration().then(g=>g&&g.update()).then(d,d):d()}).catch(()=>toast("לא הצלחתי לבדוק. מנסים שוב בעוד רגע."))}
 if("serviceWorker" in navigator&&/github\.io$/.test(location.hostname))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 
 /* ============ START ============ */
 history.replaceState({v:"home"},"");
-(async()=>{for(const k in PR){const p=PR[k];if(!F[p.f]||!p.shots||p.shots.length!==N){delete PR[k];continue}for(const s of p.shots)if(s.has&&!(await getClip(s.id))){s.has=false;delete s.still}mem.clear()}saveAll();vHome()})();
+(async()=>{for(const k in PR){const p=PR[k];if(!F[p.f]||!p.shots||p.shots.length!==F[p.f].shots.length){delete PR[k];continue}for(const s of p.shots)if(s.has&&!(await getClip(s.id))){s.has=false;delete s.still}mem.clear()}saveAll();vHome()})();
 const sp=$("#splash"),spOff=()=>{sp.classList.add("out");setTimeout(()=>sp.hidden=true,420)};sp.onclick=spOff;setTimeout(spOff,1900);
 </script>
 </body>
