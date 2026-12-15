@@ -211,7 +211,7 @@ body:has(#cam:not([hidden])) #toast{bottom:auto;top:calc(var(--st) + 62px)}
 <div id="toast" role="status"></div>
 <div id="splash"><div class="logo">DIRECTOR<em style="font-style:normal;color:var(--a)">LAB</em></div><div class="tag">30 SECONDS. YOUR FILM.</div></div>
 <script>
-const VERSION="0.3.1",APP_DATE="14/12/2026";
+const VERSION="0.4",APP_DATE="14/12/2026";
 /* ============ STORYBOARD: every shot is drawn here, 1600×900, no pictures to load ============ */
 const A="#F0A94C",C="#FFF6EC",R="#E5392B",INK="#0B0D10",SKIN="#c98f63",SKIN2="#a56f49";
 const G=(x,y,s,g,r)=>`<g transform="translate(${x} ${y}) scale(${s})${r?` rotate(${r})`:""}">${g}</g>`;
@@ -246,6 +246,14 @@ const basket=(x,y,s)=>G(x,y,s,`<path d="M-150 -170Q-120 -260 -40 -226Q10 -290 70
 const fisher=(x,y,s,one,arm)=>{const foot=(fx,on)=>`<path d="M${fx-15} -6V30Q${fx-15} 50 ${fx+4} 50H${fx+56}Q${fx+64} 32 ${fx+40} 24L${fx+15} 14V-6Z" fill="${on?T1:SKIN}"/>${on?`<rect x="${fx-17}" y="-28" width="34" height="18" fill="${C}"/><rect x="${fx-16}" y="-10" width="32" height="18" fill="${T1}"/>`:""}`;return G(x,y,s,`<g fill="none" stroke="#06080b" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"><path d="M-4 -42L104 -50L106 -30M0 -38L176 -56L196 -30"/></g><path d="M91 -46H121V-6H91ZM181 -46H211V-6H181Z" fill="${SKIN}"/>${foot(106,false)}${foot(196,one)}<g fill="#06080b"><circle cy="-196" r="34"/><path d="M-38 -150Q0 -172 38 -150L46 -24H-46Z"/></g><path d="${arm}" fill="none" stroke="#06080b" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>`)};
 const stool=(x,y)=>`<g fill="#5d2a26"><rect x="${x-90}" y="${y}" width="180" height="22" rx="8"/><path d="M${x-74} ${y+20}H${x-50}L${x-60} ${y+130}H${x-84}ZM${x+50} ${y+20}H${x+74}L${x+84} ${y+130}H${x+60}Z"/></g>`;
 const broom=(x1,y1,x2,y2,w)=>`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="#f7dcae" stroke-width="${w}" stroke-linecap="round"/>`;
+/* black comedy: the red chair */
+const RC="#c8402f",RC2="#8f2a1f";
+const rchair=(x,y,s,front)=>G(x,y,s,front?`<rect x="-80" y="-250" width="160" height="150" rx="22" fill="${RC}"/><rect x="-92" y="-110" width="184" height="46" rx="14" fill="${RC2}"/><path d="M-80 -64H-58V40H-80ZM58 -64H80V40H58Z" fill="#2a1712"/>`:`<rect x="-86" y="-260" width="40" height="190" rx="14" fill="${RC}"/><rect x="-90" y="-100" width="190" height="40" rx="14" fill="${RC2}"/><path d="M-80 -62H-58V40H-80ZM70 -62H92V40H70Z" fill="#2a1712"/>`);
+const LIV=`<rect width="1600" height="900" fill="#3f4a3a"/><rect y="720" width="1600" height="180" fill="#2a2620"/><path d="M0 0H250V780H0Z" fill="#14130f"/><path d="M250 0H278V780H250Z" fill="#8b6a4f"/><rect x="1150" y="140" width="260" height="300" fill="#7fa0b8"/><path d="M1280 140V440M1150 290H1410" stroke="#3f4a3a" stroke-width="12"/><path d="M1490 720V330" stroke="#191712" stroke-width="10"/><path d="M1440 330H1540L1515 260H1465Z" fill="#f0c27a"/><ellipse cx="1490" cy="730" rx="70" ry="12" fill="#191712"/>`;
+const DIN=`<rect width="1600" height="900" fill="#5a4636"/><rect y="700" width="1600" height="200" fill="#2e241c"/><path d="M800 0V200" stroke="#1a140f" stroke-width="8"/><path d="M700 260Q800 150 900 260Z" fill="${A}"/><ellipse cx="800" cy="265" rx="100" ry="14" fill="#ffd59a" opacity=".6"/>`;
+const DTABLE=`<rect x="560" y="560" width="480" height="26" rx="8" fill="#a8743f"/><path d="M600 586V780M1000 586V780" stroke="#7d5530" stroke-width="20"/><ellipse cx="690" cy="556" rx="58" ry="10" fill="${C}"/><ellipse cx="910" cy="556" rx="58" ry="10" fill="${C}"/>`;
+const dchair=(x,y,f)=>G(x,y,1,`<g transform="scale(${f} 1)" fill="#6b4a2f"><rect x="-80" y="-16" width="160" height="18" rx="6"/><rect x="62" y="-200" width="18" height="352" rx="6"/><rect x="-80" y="0" width="18" height="152" rx="6"/></g>`);
+const wife=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${-s} ${s})"><path d="M-36 -230Q0 -250 34 -224L40 -150Q0 -160 -46 -150Z" fill="#3b2418"/>${sit(0,0,1).replace(/translate\([^)]*\) scale\([^)]*\)/,"")}<circle cx="-40" cy="-206" r="24" fill="#3b2418"/><path d="M30 -110L70 -90L40 -60" fill="none" stroke="#06080b" stroke-width="22" stroke-linecap="round"/></g>`;
 /* quiet drama: a room at dusk, one big sheet */
 const ROOM=`<defs><linearGradient id="w" x2="1" y2="0"><stop stop-color="#33405c"/><stop offset="1" stop-color="#7d7390"/></linearGradient></defs><rect width="1600" height="900" fill="url(#w)"/><rect y="700" width="1600" height="200" fill="#262c40"/><rect x="1130" y="120" width="250" height="330" fill="#ffd9a0"/><path d="M1255 120V450M1130 285H1380" stroke="#4b4663" stroke-width="12"/><path d="M1130 700L980 900H1480L1380 700Z" fill="#ffd9a0" opacity=".16"/>`;
 const DOOR=`<path d="M0 0H210V900H0Z" fill="#0c0e15"/><path d="M210 0H236V900H210Z" fill="#8c6a55"/>`;
@@ -273,6 +281,13 @@ turn:[
   `${PAGE}${XX(600,450)}${OO(1000,650)}<path d="M1000 140V760" stroke="${R}" stroke-width="16" stroke-linecap="round"/></g>${pen(1300,470,-38)}${leaf(1340,690,.9,24)}`,
   `<rect width="1600" height="900" fill="#2f7a78"/><rect x="90" y="60" width="330" height="300" rx="8" fill="#bfe3dc" opacity=".6"/><rect y="820" width="1600" height="80" fill="#7b3f2a"/>${plant(1080,850,2.5)}<path d="M905 330Q960 350 965 470V600" fill="none" stroke="#9adcf5" stroke-width="20" stroke-linecap="round"/>${glass(800,310,2,72)}<path d="M-40 330L560 270Q660 190 790 214Q850 236 806 268Q880 282 846 314Q880 342 826 360Q740 410 600 392L-40 520Z" fill="${SKIN}"/><path d="M-40 310L400 290V450L-40 540Z" fill="#06080b"/>`,
   `${TOP}${SUDOKU}${pen(1300,470,-38)}${leaf(1340,690,.9,24)}<g transform="rotate(-9 200 600)"><rect x="-120" y="330" width="450" height="520" fill="${C}" stroke="#d8cbb5" stroke-width="4"/><path d="M50 400V780M180 400V780M-60 520H290M-60 660H290" stroke="#3a3a3a" stroke-width="9" stroke-linecap="round"/></g><path d="M-40 900V780Q60 700 190 720L300 735Q345 755 300 785L210 800Q170 860 120 900Z" fill="${SKIN}"/><path d="M-40 900V770L70 735L140 900Z" fill="#06080b"/>`],
+sit:[
+  `${LIV}${stand(380,800,1.2,"M-50 -300L-66 -190M50 -300L96 -210L120 -230")}${rchair(930,760,1.35,false)}`,
+  `${LIV}${stand(380,800,1.2,"M-50 -300L-80 -190M50 -300L80 -190")}${rchair(930,760,1.35,true)}`,
+  `${LIV}${stand(330,800,1.2,"M-50 -300L-110 -360M50 -300L100 -380")}${rchair(640,770,1.45,true)}`,
+  `<defs><clipPath id="mr"><circle cx="720" cy="420" r="320"/></clipPath><radialGradient id="mg"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></radialGradient></defs><rect width="1600" height="900" fill="#262c24"/><g clip-path="url(#mr)"><g transform="translate(720 420) scale(.75) translate(-800 -450)">${LIV}</g>${rchair(720,860,2.4,true)}<circle cx="720" cy="420" r="320" fill="url(#mg)"/></g><circle cx="720" cy="420" r="320" fill="none" stroke="#c9b48a" stroke-width="28"/><path d="M930 660L1130 920H1240L1010 610Z" fill="#b39b6f"/><path d="M1010 780Q1060 720 1140 760Q1180 790 1150 830L1210 920H1020Q990 850 1010 780Z" fill="${SKIN}"/><path d="M1380 0Q1520 300 1600 520V0Z" fill="#06080b"/>`,
+  `${DIN}${rchair(700,1010,2.6,false)}<g transform="translate(0 -60)">${sit(770,700,2.4)}</g><circle cx="830" cy="155" r="16" fill="#fff"/><circle cx="836" cy="155" r="7" fill="#06080b"/><g fill="none" stroke="#f3e2c8" stroke-width="8" stroke-linecap="round" opacity=".7"><path d="M560 120Q540 160 560 200M600 90Q575 140 600 190M1010 330Q1040 360 1030 400"/></g>`,
+  `${DIN}${DTABLE}${rchair(500,780,1,false)}${sit(500,700,1)}${dchair(1100,640,-1)}${wife(1100,632,1)}`],
 sheet:[
   `${ROOM}<path d="M640 330Q800 270 980 320L1090 760Q980 700 900 790Q780 720 690 800Q600 760 520 800Z" fill="${SH}"/><path d="M760 320L720 770M880 320L930 740" stroke="${SH2}" stroke-width="10" fill="none"/>${stand(810,780,1.3,"M-50 -300L-128 -334M50 -300L128 -340").replace(/<path d="M-56[^>]*>/,"")}${DOOR}`,
   `${QBG}<path d="M560 250Q700 330 760 420L1130 900H420Q470 560 560 250Z" fill="${SH}"/><path d="M640 360L560 900M740 460L860 900" stroke="${SH2}" stroke-width="12" fill="none"/><path d="M980 560Q1060 640 1010 760L1130 900H900Z" fill="${SH2}"/><path d="M-20 130L420 170Q560 190 600 260Q600 320 520 320L-20 330Z" fill="${SKIN}"/><path d="M1620 180L1180 220Q1040 240 1000 310Q990 360 1060 366L1120 350L1620 390Z" fill="${SKIN}"/><path d="M-20 110L230 135V340L-20 350ZM1620 160L1380 185V380L1620 410Z" fill="#0c0e15"/>`,
@@ -300,6 +315,16 @@ const FILMS=[
   {s:"השרוול עולה שוב. אין שעון.",d:"אותו פריים כמו שוט 2.",t:"אותה יד, אותה תנועה, אותו קצב. רק השעון חסר, ולכן רואים את זה מיד.",same:2},
   {s:"העיניים עוברות לאט מהיד אל הקופסה.",d:"אקסטרים קלוז אפ על העיניים, סטטי.",t:"לא לשחק פחד. רק המבט זז, ובסוף הוא נעצר על הקופסה."},
   {s:"הספסל ריק. הקופסה סגורה.",d:"אותו פריים כמו שוט 1.",t:"הקופסה בדיוק במקום והמכסה סגור. קודם היא לקחה שעון. הקהל ישלים לבד.",same:1}]},
+{id:"sit",name:"שב.",genre:"קומדיה שחורה",hook:"כיסא אחד שלא מוכן שיתעלמו ממנו.",music:"suspense",
+ props:"כיסא בולט בצבע ובצורה, שונה מכסאות האוכל, מראה יד, שולחן אוכל",place:"סלון ופינת אוכל, עם דלת ביניהם",people:"שניים: הוא ואשתו. היא דוחפת את הכיסא בשוט 5, ואז מתיישבת לשוט 6",
+ prep:"הכיסא אף פעם לא זז מול המצלמה. עוצרים, מזיזים אותו, ומצלמים שוב מאותו מקום. המנחה השקוף מחזיר את הטלפון בדיוק לאותו פריים.",
+ insp:["עוצרים, מזיזים, ממשיכים","ז'ורז' מלייס גילה ב-1896 שכשהמצלמה נעצרת ומתחילה שוב, דברים קופצים. כאן הכיסא קופץ, ורק בשוט 6 מבינים מי שלח אותו."],
+ shots:[{s:"הוא נכנס הביתה. כיסא אדום באמצע הסלון.",d:"לונג שוט סטטי מהפתח. הכיסא והדלת בפריים.",t:"כיסא שונה מכל השאר, וגבו אליו. לפריים הזה חוזרים פעמיים, אז הטלפון לא זז."},
+  {s:"חריקה. הוא קופא. הכיסא פונה אליו.",d:"אותו פריים כמו שוט 1.",t:"מסובבים את הכיסא בין השוטים. השוט מתחיל כשהוא לא מסתכל, ואז הוא מסתובב אליו לאט.",same:1},
+  {s:"הכיסא באמצע הדרך אליו. הוא נסוג.",d:"אותו פריים כמו שוט 1.",t:"מזיזים את הכיסא חצי דרך. הוא נסוג צעד, בלי לצעוק. הפחד בשקט.",same:1},
+  {s:"מראה ביד. הכיסא ממש מאחוריו.",d:"קלוז אפ על המראה, מעבר לכתף.",t:"המראה ממלאת את רוב הפריים. מכוונים אותה עד שרואים בה ברור את הכיסא. הפוקוס על ההשתקפות."},
+  {s:"פינת האוכל. הכיסא מושיב אותו. הוא מסתכל קדימה, המום.",d:"אמריקן שוט, מהברכיים ומעלה, מהצד.",t:"מישהו מחוץ לפריים דוחף את הכיסא מאחורי הברכיים. הוא נופל לישיבה, והמבט הולך ישר קדימה. עוד לא רואים למה."},
+  {s:"אשתו יושבת מולו. היא חיכתה.",d:"לונג שוט סטטי על כל השולחן.",t:"שניהם לא זזים. היא בידיים שלובות, אולי מבט קטן לשעון. בלי חיוך: ככל שהיא שקטה, זה עובד יותר."}]},
 {id:"sheet",name:"הקצה השני",genre:"דרמה שקטה",hook:"סדין אחד, גדול מדי לאדם אחד.",music:"quiet",
  props:"סדין זוגי, אטב כביסה, כיסא",place:"חדר עם דלת, מצלמים גם מהפתח",people:"אחד משחק ואחד מצלם. היד של מי שמצלם משחקת בסוף",
  prep:"המצלמה היא הדמות השנייה. לא מגלים את זה עד שהיד שלה נכנסת לפריים.",
