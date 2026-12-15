@@ -188,12 +188,17 @@ body:has(#cam:not([hidden])) #toast{bottom:auto;top:calc(var(--st) + 62px)}
 
 #cGl{position:absolute;top:24px;left:40px;direction:rtl;font-weight:700;font-size:13px;padding:5px 10px;border-radius:999px;background:rgba(240,169,76,.92);color:#15110b}
 
-.fs.three{grid-template-columns:1.25fr 1fr .9fr;gap:10px}
+.fs.three{grid-template-columns:1.1fr 1.45fr .8fr;gap:10px}
 .lab b{color:var(--a);font-weight:700}
-.look{display:flex;align-items:center;gap:8px;margin-top:4px;min-height:52px;direction:rtl}
-#lkC{width:64px;height:36px;border-radius:6px;flex:none;background:#000}
-#lk{flex:1;min-width:0;accent-color:var(--a);height:44px}
 @media(max-width:600px){.fs.three{grid-template-columns:1fr}}
+.look{display:flex;align-items:center;gap:8px;direction:rtl}
+#lkC{width:64px;height:36px;border-radius:6px;flex:none;background:#000}
+.sl{flex:1;min-width:0;display:grid;gap:2px}
+.sl label{display:grid;grid-template-columns:66px 30px 1fr;align-items:center;gap:4px;font-size:13px;color:var(--m);white-space:nowrap}
+.sl b{color:var(--a);min-width:30px;text-align:center;direction:ltr}
+.sl input{flex:1;min-width:0;accent-color:var(--a);height:32px;margin:0}
+.by{direction:ltr;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:18px;font:500 15px Heebo;color:var(--m)}
+.by img{height:17px;width:auto}
 </style>
 </head>
 <body>
@@ -206,7 +211,7 @@ body:has(#cam:not([hidden])) #toast{bottom:auto;top:calc(var(--st) + 62px)}
 <div id="toast" role="status"></div>
 <div id="splash"><div class="logo">DIRECTOR<em style="font-style:normal;color:var(--a)">LAB</em></div><div class="tag">30 SECONDS. YOUR FILM.</div></div>
 <script>
-const VERSION="0.3",APP_DATE="14/12/2026";
+const VERSION="0.3.1",APP_DATE="14/12/2026";
 /* ============ STORYBOARD: every shot is drawn here, 1600×900, no pictures to load ============ */
 const A="#F0A94C",C="#FFF6EC",R="#E5392B",INK="#0B0D10",SKIN="#c98f63",SKIN2="#a56f49";
 const G=(x,y,s,g,r)=>`<g transform="translate(${x} ${y}) scale(${s})${r?` rotate(${r})`:""}">${g}</g>`;
@@ -420,12 +425,13 @@ const TFONT="400 $px 'Secular One',Heebo,sans-serif";
 function fitText(ctx,t,size,font,max){for(;;){ctx.font=font.replace("$",size);if(size<18||ctx.measureText(t).width<=max)return;size*=.95}}
 /* the look: one gentle grade per genre + vignette. a = 0..1. Blend modes keep the light as it was: no crush, no extra contrast */
 const LOOKS={suspense:{tint:"#3f88b0",t:.32,sat:.35,lift:0},comedy:{tint:"#ffae45",t:.26,sat:0,lift:0},quiet:{tint:"#d9a07c",t:.28,sat:.45,lift:.1}};
-const lookOf=p=>p.look==null?35:p.look;
+const lookOf=p=>p.look==null?35:p.look,conOf=p=>p.con||0;
+function applyCon(ctx,W,H,src,sw,sh,c){if(!c)return;ctx.save();if(c>0){ctx.globalCompositeOperation="overlay";ctx.globalAlpha=c/100*.5;cover(ctx,src,sw,sh,W,H)}else{ctx.globalAlpha=-c/100*.32;ctx.fillStyle="#7f7f7f";ctx.fillRect(0,0,W,H)}ctx.restore()}
 function applyLook(ctx,W,H,m,a){const L=LOOKS[m];if(!L||a<=0)return;ctx.save();const all=(op,al,col)=>{ctx.globalCompositeOperation=op;ctx.globalAlpha=al;ctx.fillStyle=col;ctx.fillRect(0,0,W,H)};
   if(L.sat)all("saturation",L.sat*a,"#808080");all("color",L.t*a,L.tint);if(L.lift)all("screen",L.lift*a,"#3a342e");
   const g=ctx.createRadialGradient(W/2,H/2,H*.38,W/2,H/2,Math.hypot(W,H)/2);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(1,`rgba(0,0,0,${.62*a})`);all("source-over",1,g);ctx.restore()}
 function drawFrame(ctx,W,H,p,t,imgs,board){const k=H/720,i=clamp(Math.floor(t/SHOT),0,N-1),s=p.shots[i];ctx.globalAlpha=1;ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);
-  const v=!board&&s.has&&Player.vids.get(s.id);if(v&&v.videoWidth){cover(ctx,v,v.videoWidth,v.videoHeight,W,H);applyLook(ctx,W,H,F[p.f].music,lookOf(p)/100)}else if(imgs&&imgs[i])ctx.drawImage(imgs[i],0,0,W,H);
+  const v=!board&&s.has&&Player.vids.get(s.id);if(v&&v.videoWidth){cover(ctx,v,v.videoWidth,v.videoHeight,W,H);applyCon(ctx,W,H,v,v.videoWidth,v.videoHeight,conOf(p));applyLook(ctx,W,H,F[p.f].music,lookOf(p)/100)}else if(imgs&&imgs[i])ctx.drawImage(imgs[i],0,0,W,H);
   const put=(txt,y,size,font,a)=>{if(!txt||a<=0)return;ctx.save();ctx.globalAlpha=clamp(a,0,1);ctx.textAlign="center";ctx.textBaseline="middle";ctx.direction=/[א-ת]/.test(txt)?"rtl":"ltr";ctx.fillStyle="#FFF6EC";ctx.shadowColor="rgba(0,0,0,.75)";ctx.shadowBlur=18*k;fitText(ctx,txt,size*k,font,W*.86);ctx.fillText(txt,W/2,y*k);ctx.restore()};
   if(board){const g=ctx.createLinearGradient(0,H*.7,0,H);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(1,"rgba(0,0,0,.85)");ctx.fillStyle=g;ctx.fillRect(0,H*.7,W,H*.3);put(F[p.f].shots[i].s,655,40,TFONT,1);put(p.title,130,84,TFONT,Math.min((t-.4)/.6,(3.8-t)/.6));return}
   put(p.title.trim(),360,104,TFONT,Math.min((t-.5)/.7,(3.6-t)/.7));
@@ -491,7 +497,7 @@ $("main").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)
 function vHome(){const l=myFilms(),x=l[0],n=x?done(x):0,many=l.length>1;view(`<div class="gpic">${pic(ART.box[0])}</div><div class="fr"></div><span class="rec">REC</span><button class="ib" data-menu aria-label="תפריט">${I.menu}</button>
   <div class="gbody"><h1 class="logo">DIRECTOR<em>LAB</em></h1><div class="tag">30 SECONDS. YOUR FILM.</div><p class="lead">שורה אחת. שוט אחד. <b>בסוף יש סרט.</b></p>
   ${x?`<button class="cta" ${many?'data-go="mine"':`data-open="${x.pid}"`}><span>${many?"הסרטים שלי":n<N?"ממשיכים לצלם":"הסרט שלי"}<small>${many?l.length+" סרטים":esc(x.title)+(n<N?` · ${n} מתוך 6 שוטים`:"")}</small></span></button>`:""}
-  <button class="cta ${x?"line":""}" data-go="films">סרט חדש</button><div class="sign">G.Z <em>a</em>LAB</div></div>`,"gate")}
+  <button class="cta ${x?"line":""}" data-go="films">סרט חדש</button><div class="by"><span>by</span><img src="icons/alab-logo.png" alt="G.Z aLAB"></div></div>`,"gate")}
 function vFilms(){view(`${topBar}<h1>איזה סרט מצלמים?</h1><p style="margin-top:6px">שישה שוטים של 5 שניות. בלי מילים ובלי עריכה.</p>${FILMS.filter(f=>!f.off).map(f=>`<button class="film" data-film="${f.id}">${pic(ART[f.id][0])}<span class="ct"><span class="pill">${f.genre}</span><b>${f.name}</b><small>${f.hook}</small></span></button>`).join("")}`)}
 function vMine(){view(`${topBar}<h1>הסרטים שלי</h1>${myFilms().map(p=>`<div class="mine"><button data-open="${p.pid}"><span class="pc">${thumb(p,0)}</span><span><b>${esc(p.title)}</b><small>${done(p)<N?`${done(p)} מתוך 6 שוטים`:p.film?"הסרט מוכן":"מוכן להקרנה"}</small></span></button><button class="ib" data-del="${p.pid}" aria-label="מחיקת ${esc(p.title)}">${I.bin}</button></div>`).join("")}<button class="cta" data-go="films" style="margin-top:18px">סרט חדש</button>`)}
 function vScript(){const f=F[P.f],n=nextOf(P),all=n<0;view(`${topBar}<div class="hd"><div><small>${f.genre}</small><h1>${esc(P.title)}</h1></div>${ring(P,all?"30":done(P)*SHOT)}</div>
@@ -558,10 +564,10 @@ const Play={on:false,
   open(board){this.on=true;this.board=!!board;const el=$("#play");el.hidden=false;document.body.style.overflow="hidden";el.innerHTML=`<canvas id="scr" width="1280" height="720"></canvas><div id="bar"></div><button class="ib" id="skip" aria-label="סגירה" hidden>${I.x}</button><div id="pan" class="pan" hidden></div>`;$("#skip").onclick=()=>this.board?back():this.halt();
     if(board)this.roll();else if(P.film)this.ready();else this.intro()},
   async still(){const p=P,cv=$("#scr");try{await fontsReady;await Player.prep(p);if(this.on&&P===p&&!this.rolling&&cv.isConnected)drawFrame(cv.getContext("2d"),cv.width,cv.height,p,0)}catch(e){}},
-  async lookUI(){const p=P,s=p.shots.find(x=>x.has&&x.still),im=s?await loadImg(s.still).catch(()=>null):null,c=$("#lkC");if(!c)return;const x=c.getContext("2d"),draw=()=>{x.fillStyle="#000";x.fillRect(0,0,192,108);if(im)cover(x,im,im.width,im.height,192,108);applyLook(x,192,108,F[p.f].music,lookOf(p)/100)};draw();
-    $("#lk").oninput=e=>{p.look=+e.target.value;$("#lkN").textContent=p.look;draw()};$("#lk").onchange=()=>saveAll()},
+  async lookUI(){const p=P,s=p.shots.find(x=>x.has&&x.still),im=s?await loadImg(s.still).catch(()=>null):null,c=$("#lkC");if(!c)return;const x=c.getContext("2d"),draw=()=>{x.fillStyle="#000";x.fillRect(0,0,192,108);if(im)cover(x,im,im.width,im.height,192,108);if(im)applyCon(x,192,108,im,im.width,im.height,conOf(p));applyLook(x,192,108,F[p.f].music,lookOf(p)/100)};draw();
+    $("#lk").oninput=e=>{p.look=+e.target.value;$("#lkN").textContent=p.look;draw()};$("#lk").onchange=$("#cn").onchange=()=>saveAll();$("#cn").oninput=e=>{p.con=+e.target.value;$("#cnN").textContent=p.con;draw()}},
   intro(){const pn=$("#pan");pn.hidden=false;$("#skip").hidden=true;this.still();pn.innerHTML=`<button class="ib x" id="pX" aria-label="חזרה לתסריט">${I.x}</button><div><h1>הקרנת בכורה</h1><div class="fs"><label>שם הסרט<input id="iT" maxlength="28" autocomplete="off" value="${esc(P.title)}"></label><label>סרט של<input id="iB" maxlength="30" autocomplete="off" placeholder="השם שלך" value="${esc(P.by)}"></label></div>
-      <div class="fs three"><div><span class="lab">פסקול</span><div class="seg" id="sg">${[["both","מוזיקה ושטח"],["music","רק מוזיקה"],["field","רק שטח"]].map(([k,t])=>`<button data-k="${k}" class="${P.snd===k?"on":""}">${t}</button>`).join("")}</div></div><div><span class="lab">מראה <b id="lkN">${lookOf(P)}</b></span><div class="look"><canvas id="lkC" width="192" height="108"></canvas><input type="range" id="lk" min="0" max="100" step="5" value="${lookOf(P)}" aria-label="מראה: צבע עדין לפי הז'אנר ווינייטה"></div></div><div><span class="lab">איכות</span><div class="seg" id="sq">${[["hd","גבוהה 1080"],["sd","קלה 720"]].map(([k,t])=>`<button data-k="${k}" class="${(P.q||"hd")===k?"on":""}">${t}</button>`).join("")}</div></div></div>
+      <div class="fs three"><div><span class="lab">פסקול</span><div class="seg" id="sg">${[["both","מוזיקה ושטח"],["music","רק מוזיקה"],["field","רק שטח"]].map(([k,t])=>`<button data-k="${k}" class="${P.snd===k?"on":""}">${t}</button>`).join("")}</div></div><div class="look"><canvas id="lkC" width="192" height="108"></canvas><div class="sl"><label>מראה <b id="lkN">${lookOf(P)}</b><input type="range" id="lk" min="0" max="100" step="5" value="${lookOf(P)}" aria-label="מראה: צבע עדין לפי הז'אנר ווינייטה"></label><label>קונטרסט <b id="cnN">${conOf(P)}</b><input type="range" id="cn" min="-100" max="100" step="10" value="${conOf(P)}" aria-label="קונטרסט"></label></div></div><div><span class="lab">איכות</span><div class="seg" id="sq">${[["hd","גבוהה 1080"],["sd","קלה 720"]].map(([k,t])=>`<button data-k="${k}" class="${(P.q||"hd")===k?"on":""}">${t}</button>`).join("")}</div></div></div>
       <button class="cta" id="pGo">להקרין</button><p style="margin-top:10px;font-size:16px">30 שניות. לא יוצאים מהאפליקציה עד הסוף, והסרט נשמר לבד.</p></div>`;
     $("#pX").onclick=back;$("#iT").oninput=e=>{P.title=e.target.value;saveAll()};$("#iB").oninput=e=>{P.by=e.target.value;try{localStorage.setItem("directorlab.by",P.by)}catch(x){}saveAll()};
     const sg=(id,fn)=>$(id).onclick=e=>{const b=e.target.closest("button");if(!b)return;fn(b.dataset.k);saveAll();$(id).querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b))};sg("#sg",k=>P.snd=k);sg("#sq",k=>P.q=k);this.lookUI();$("#pGo").onclick=()=>this.roll()},
@@ -595,9 +601,9 @@ function ask(t,x,yes,fn,soft){sheet(`<h2>${t}</h2><p>${x}</p><div class="row"><b
 $("#sheet").onclick=e=>{if(e.target.id==="sheet")$("#sheet").hidden=true};
 let installEvt=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvt=e});addEventListener("appinstalled",()=>{installEvt=null;toast("הותקן. מעכשיו פותחים מהאייקון.")});
 const isInstalled=()=>{try{return matchMedia("(display-mode: standalone)").matches||navigator.standalone===true}catch(e){return false}};
-const MI={home:ico('<path d="M3 11l9-7 9 7M5 10v10h14V10"/>'),share:ico('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>'),install:ico('<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7v7M9 11l3 3 3-3M10.5 18.5h3"/>'),update:ico('<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>'),about:ico('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/>')};
+const MI={mine:ico('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4"/>'),home:ico('<path d="M3 11l9-7 9 7M5 10v10h14V10"/>'),share:ico('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>'),install:ico('<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7v7M9 11l3 3 3-3M10.5 18.5h3"/>'),update:ico('<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>'),about:ico('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/>')};
 function menu(on){if(on){const it=(g,b,s)=>`<button class="mi" data-go="${g}">${MI[g]}<span><b>${b}</b><small>${s}</small></span></button>`;
-    $("#drawer").innerHTML=it("home","בית","סרט חדש והסרטים שלי")+it("share","שיתוף","שליחת הקישור לאפליקציה")+it("install","הורדת האייקון לטלפון",isInstalled()?"כבר מותקן כאן. ככה מוסיפים למכשיר נוסף":"או לטאבלט. נפתח כמו אפליקציה")+it("update","עדכון האפליקציה","גרסה "+VERSION)+it("about","אודות ופרטיות","איך זה עובד, מוזיקה וקרדיטים")+`<div class="mfoot">גרסה ${VERSION} · ${APP_DATE} · אב-טיפוס<br>© כל הזכויות שמורות · <span dir="ltr">G.Z aLAB</span></div>`}
+    const l=myFilms();$("#drawer").innerHTML=it("home","בית","התחלה וסרט חדש")+it("mine",l.length===1?"הסרט שלי":"הסרטים שלי",!l.length?"עוד אין. מתחילים בסרט חדש":l.length===1?esc(l[0].title)+(done(l[0])<N?` · ${done(l[0])} מתוך 6 שוטים`:""):l.length+" סרטים")+it("install","הורדת האייקון לטלפון",isInstalled()?"כבר מותקן כאן. ככה מוסיפים למכשיר נוסף":"או לטאבלט. נפתח כמו אפליקציה")+it("share","שיתוף","שליחת הקישור לאפליקציה")+it("update","עדכון האפליקציה","גרסה "+VERSION)+it("about","אודות ופרטיות","איך זה עובד, מוזיקה וקרדיטים")+`<div class="mfoot">גרסה ${VERSION} · ${APP_DATE} · אב-טיפוס<br>© כל הזכויות שמורות · <span dir="ltr">G.Z aLAB</span></div>`}
   $("#drawer").classList.toggle("on",on);$("#scrim").hidden=!on}
 $("#scrim").onclick=()=>menu(false);addEventListener("keydown",e=>{if(e.key==="Escape"){menu(false);$("#sheet").hidden=true}});
 const SH_I='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5aa2ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px" aria-label="כפתור השיתוף"><path d="M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg>';
@@ -606,6 +612,7 @@ function installSheet(){const here=isInstalled(),other=[`פותחים את הק�
   info("האייקון במסך הבית",`<img class="appicon" src="icons/icon-192.png" alt=""><ol class="steps">${st.map(s=>`<li>${s}</li>`).join("")}</ol>`)}
 $("#drawer").onclick=async e=>{const b=e.target.closest("[data-go]");if(!b)return;const g=b.dataset.go;menu(false);
   if(g==="home"){if(S0.v!=="home")go("home")}
+  else if(g==="mine"){const l=myFilms();if(!l.length)go("films");else if(l.length===1)go("script",{pid:l[0].pid});else if(S0.v!=="mine")go("mine")}
   else if(g==="share"){try{if(navigator.share){await navigator.share({title:"DIRECTOR LAB",text:"שישה שוטים, 30 שניות, ובסוף יש סרט.",url:APP_URL});return}}catch(x){if(x&&x.name==="AbortError")return}try{await navigator.clipboard.writeText(APP_URL);toast("הקישור הועתק")}catch(x){toast(APP_URL,5000)}}
   else if(g==="install"){if(installEvt&&!isInstalled()){const p=installEvt;installEvt=null;p.prompt()}else installSheet()}
   else if(g==="update")checkUpdate();
