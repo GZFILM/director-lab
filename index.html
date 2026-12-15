@@ -301,17 +301,21 @@ turn:[
 rain:[
   `<rect width="1600" height="900" fill="#14100e"/><rect x="60" y="60" width="600" height="800" fill="#26384a"/>${RAIN(30).replace(/<path d="M(\d+)/g,(m,x)=>+x<640?m:'<path d="M-99')}<path d="M360 60V860M60 460H660" stroke="#e9e0cf" stroke-width="22"/><rect x="60" y="60" width="600" height="800" fill="none" stroke="#e9e0cf" stroke-width="34"/><path d="M660 30H760Q700 450 760 900H560Q520 450 560 30Z" fill="#8a2f2a"/><g transform="translate(560 330) rotate(-8)"><rect x="-40" y="-60" width="92" height="120" rx="34" fill="${SKIN}"/>${[0,1,2,3].map(i=>`<rect x="-78" y="${-52+i*28}" width="70" height="24" rx="12" fill="${SKIN2}"/>`).join("")}<path d="M52 -20L200 -40V60L52 50Z" fill="${SKIN}"/></g>${face(1130,560,1.7,-1)}`,
   `${STREET}${umb(800,690,.9,false)}${RAIN(90)}<rect width="1600" height="900" fill="#9fc0de" opacity=".08"/>`,
+  `<rect width="1600" height="900" fill="#14100e"/><rect x="0" y="0" width="900" height="900" fill="#26384a"/><path d="M450 0V900M0 450H900" stroke="#e9e0cf" stroke-width="26"/><path d="M900 0V900" stroke="#e9e0cf" stroke-width="40"/>${RAIN(30).replace(/<path d="M(\d+)/g,(m,x)=>+x<880?m:'<path d="M-99')}<ellipse cx="760" cy="520" rx="170" ry="110" fill="#dfe8f0" opacity=".35"/>${face(1150,560,1.9,-1)}<path d="M700 820L760 560" stroke="${SKIN}" stroke-width="70" stroke-linecap="round"/>`,
   `${STREET.replace('fill="#1b2633"','fill="#0f1720"')}${umb(800,1180,2.3,true)}${RAIN(70)}`],
 flowers:[
   `${FLAT}<rect x="160" y="80" width="420" height="820" fill="#6b4a33"/><circle cx="520" cy="500" r="16" fill="${A}"/>${face(950,560,1.6,-1)}${flowers(1270,900,1.6)}`,
   `${FLAT}<rect x="520" y="560" width="560" height="30" rx="8" fill="#a8743f"/><path d="M560 590V780M1040 590V780" stroke="#7d5530" stroke-width="20"/>${wglass(700,560)}${wglass(900,560)}<rect x="788" y="470" width="24" height="90" fill="#f3e9d6"/><path d="M800 440Q785 460 800 470Q815 460 800 440Z" fill="${A}"/><circle cx="800" cy="470" r="70" fill="#ffd59a" opacity=".2"/>`,
+  `${FLAT}<rect x="160" y="80" width="420" height="820" fill="#3a2a1e"/>${face(950,560,1.6,-1)}<path d="M880 560Q950 540 1020 560" stroke="#06080b" stroke-width="0"/>${flowers(1180,1080,1.4,0).replace('scale(1.4)','scale(1.4) rotate(35)')}`,
   `${FLAT}${SOFA}${sit(650,640,1.15)}${wife(940,640,1.15)}${flowers(1250,1040,1.4)}`],
 bino:[
   `${BAL}${face(800,620,1.7,0)}${binox(800,560,1.25)}`,
   `${WIN}${BINO}`,
+  `${BAL}${face(800,620,1.7,0)}${G(1120,700,1.1,'<rect x="-120" y="-60" width="100" height="120" rx="30" fill="#2b2b2b"/><rect x="20" y="-60" width="100" height="120" rx="30" fill="#2b2b2b"/><rect x="-30" y="-20" width="60" height="40" fill="#1a1a1a"/>',-25)}<path d="M1000 900L1080 700" stroke="${SKIN}" stroke-width="60" stroke-linecap="round"/><path d="M560 900Q600 640 1020 640" stroke="#3a5a7a" stroke-width="70" stroke-linecap="round" fill="none"/><path d="M700 330Q740 300 780 330M830 330Q870 300 910 330" stroke="#fff" stroke-width="8" fill="none" opacity=".7"/>`,
   `${WIN}<g fill="#06080b"><circle cx="800" cy="360" r="80"/><rect x="770" y="420" width="60" height="70"/><path d="M600 760Q600 500 800 480Q1000 500 1000 760Z"/></g><path d="M650 560L725 415M950 560L875 415" stroke="#06080b" stroke-width="46" stroke-linecap="round"/>${binox(800,375,.8)}<g fill="${SKIN}"><circle cx="740" cy="410" r="26"/><circle cx="860" cy="410" r="26"/></g>${BINO}`],
 light:[
   `<rect width="1600" height="900" fill="#07060a"/>${face(800,560,1.8,-1,"#100d0b")}<g transform="translate(1180 880) rotate(12)"><path d="M-20 0L-34 -520Q-34 -560 0 -560Q34 -560 34 -520L20 0Z" fill="#3b2c1e"/><rect x="-24" y="0" width="48" height="150" rx="10" fill="#3a2a1c"/></g><circle cx="1210" cy="900" r="60" fill="${SKIN2}" opacity=".5"/><path d="M0 470L1600 380V440L0 530Z" fill="#cfd8e6" opacity=".22"/>`,
+  `<rect width="1600" height="900" fill="#0b0a09"/><rect y="700" width="1600" height="200" fill="#070606"/><rect x="300" y="420" width="300" height="280" rx="20" fill="#15120f"/><rect x="760" y="160" width="220" height="300" fill="#1a2230"/><path d="M1260 700V330" stroke="#15120f" stroke-width="10"/><path d="M1200 330H1320L1290 250H1230Z" fill="#1d1a15"/>`,
   `<rect width="1600" height="900" fill="#3a3024"/><circle cx="800" cy="450" r="520" fill="#ffd27a" opacity=".18"/><rect x="640" y="250" width="320" height="420" rx="30" fill="#ece4d2"/><rect x="750" y="330" width="100" height="160" rx="16" fill="#cfc4ad"/><rect x="765" y="345" width="70" height="70" rx="10" fill="#fff"/><g transform="translate(330 900) rotate(-14)"><path d="M-20 0L-34 -520Q-34 -560 0 -560Q34 -560 34 -520L20 0Z" fill="#a8743f"/><rect x="-24" y="0" width="48" height="150" rx="10" fill="#3a2a1c"/></g><circle cx="320" cy="860" r="58" fill="${SKIN}"/><path d="M1400 900L870 430" stroke="${SKIN}" stroke-width="90" stroke-linecap="round"/><circle cx="860" cy="420" r="48" fill="${SKIN}"/>`,
   `${DARK.replace('fill="#2b2620"','fill="#5a4a36"')}${sheetG(800,760,2.1)}`],
 sit:[
@@ -336,7 +340,7 @@ function artImg(f,i){const k=f+i;if(!artImgs.has(k))artImgs.set(k,loadImg("data:
 /* ============ THE FILMS: 6 shots, 5 seconds each, no words ============
    s = the script line, d = how to shoot it, t = the tip, same = the shot whose frame comes back (1 = first) */
 const N=6,SHOT=5,TOTAL=30;
-/* every film has its own clock. A punch film = 3 shots of 3, 2 and 3 seconds, then a short end card */
+/* every film has its own clock. A punch film = 4 short shots: him, what he sees, his reaction, the hit. Then a short end card */
 const CARD=1.6;
 function clock(p){const f=F[p.f||p],d=f.durs||f.shots.map(()=>SHOT),st=[];let a=0;for(const x of d){st.push(a);a+=x}return{n:d.length,d,st,end:a,total:f.durs?a+CARD:TOTAL,punch:!!f.durs}}
 function shotAt(c,t){let i=0;while(i<c.n-1&&t>=c.st[i+1])i++;return i}
@@ -382,34 +386,38 @@ const FILMS=[
   {s:"שלושה עיגולים בטור. הצמח ניצח.",d:"אותו פריים כמו שוט 2.",t:"לפני השוט מוסיפים עיגול וקו ניצחון, מזיזים קצת את העט, ומניחים לידו עלה. העלה הוא החתימה של הצמח.",same:2},
   {s:"הדמות משקה את המנצח.",d:"מדיום שוט סטטי על הצמח. היד והכוס נכנסות לפריים.",t:"ברצינות, כמו מי שמשלם חוב. מעט מים, לאט, והטלפון רחוק."},
   {s:"יד מביאה לוח חדש. הצמח כבר פתר סודוקו.",d:"אותו פריים כמו שוט 2.",t:"הסודוקו המלא במקום הדף, והעלה לידו. היד נכנסת עם לוח חדש, קולטת, וקופאת עד הסוף.",same:2}]},
-{id:"rain",name:"גשם",genre:"מתח",hook:"מישהו עומד בגשם מול החלון.",music:"suspense",fx:"rain",durs:[3,2,3],
+{id:"rain",name:"גשם",genre:"מתח",hook:"מישהו עומד בגשם מול החלון.",music:"suspense",fx:"rain",durs:[2,2,2,3],
  props:"וילון, מטריה, בקבוק ריסוס או צינור, אותם בגדים בשני המקומות",place:"חלון, ומקום לעמוד מולו בחוץ",people:"אחד שמשחק פעמיים, ועוד אחד שמרסס ומצלם",
  prep:"השחקן משחק את שניהם: בשוט 1 הוא בפנים, בשוטים 2 ו-3 הוא בחוץ. מחליפים מקום בין השוטים, והבגדים נשארים אותם בגדים.",
  insp:["הכפיל","בסיפור \"הכפיל\" של דוסטויבסקי, הדבר הכי מפחיד שאפשר לפגוש הוא את עצמך. כאן הכפיל נבנה רק מבגדים זהים ומחיתוך אחד."],
  shots:[{s:"רעש בחוץ. הוא מזיז את הווילון.",d:"קלוז אפ מבפנים, ליד החלון.",t:"הפנים מוארות רק מהחלון. מתחילים כשהווילון עוד סגור, והוא פותח אותו בתוך השוט."},
   {s:"מה הוא רואה: דמות עם מטריה, בגשם, מולו.",d:"נקודת מבט שלו, דרך הזכוכית.",t:"גשם בלי גשם: מרססים מים על הזכוכית ומאירים מאחור. הדמות רחוקה, המטריה מסתירה את הפנים, והיא לא זזה."},
+  {s:"הוא מתקרב לזכוכית. האדים. הוא מנגב.",d:"קלוז אפ כמו שוט 1, קרוב יותר.",t:"הנשימה מאדה את הזכוכית, והוא מנגב אותה ביד. רוצה לראות טוב יותר."},
   {s:"המטריה עולה. זה הוא.",d:"קלוז אפ על הדמות בחוץ.",t:"אותו שחקן ואותם בגדים. הוא מרים את המטריה בבת אחת ומסתכל ישר לעדשה. טיפות על העדשה הן בונוס."}]},
-{id:"flowers",name:"פרחים",genre:"דרמה",hook:"הוא חוזר הביתה מוקדם, עם פרחים.",music:"quiet",fx:"heart",durs:[3,2,3],
+{id:"flowers",name:"פרחים",genre:"דרמה",hook:"הוא חוזר הביתה מוקדם, עם פרחים.",music:"quiet",fx:"heart",durs:[2,2,2,3],
  props:"זר פרחים, שתי כוסות יין, נר",place:"דירה עם דלת כניסה וסלון",people:"שלושה: הוא, היא וגבר אחר. הגבר מחזיק את הטלפון בשוט 1",
  prep:"דופק לב בשוטים 1 ו-2 נעצר רגע לפני החיתוך. בשוט 3 השקט מכה חזק יותר מכל צליל. אף אחד לא מדבר.",
  insp:["אפקט קולשוב","לב קולשוב הראה ב-1921 שאותן פנים נקראות אחרת לפי מה שבא אחריהן. החיוך של שוט 1 נהיה עצוב רק בגלל שוט 3."],
  shots:[{s:"זר ביד, מפתח בדלת. הוא מחייך.",d:"קלוז אפ על הפנים והזר.",t:"רגע מאושר: מסדר את הזר, נושם, מחייך. ככה הפאנץ' כואב יותר."},
   {s:"מה הוא רואה: שתי כוסות יין ונר.",d:"נקודת מבט שלו מהדלת, סטטי.",t:"שולחן, שתי כוסות ונר דולק. שתי שניות מספיקות כדי להבין שמשהו לא בסדר."},
+  {s:"צחוק מהסלון. החיוך נעלם.",d:"קלוז אפ כמו שוט 1.",t:"את הצחוק עושים מחוץ לפריים. הזר יורד לאט, והוא מסתכל פנימה."},
   {s:"אשתו על הספה עם גבר אחר. שניהם קופאים.",d:"לונג שוט מהדלת.",t:"אף אחד לא זז ולא מדבר. הזר נכנס לפריים מלמטה ונשמט מהיד. זה כל הפאנץ'."}]},
-{id:"bino",name:"משקפת",genre:"קומדיה",hook:"מציצים על השכנים. השכנים מציצים בחזרה.",music:"comedy",fx:"scratch",durs:[3,2,3],
+{id:"bino",name:"משקפת",genre:"קומדיה",hook:"מציצים על השכנים. השכנים מציצים בחזרה.",music:"comedy",fx:"scratch",durs:[2,2,2,3],
  props:"משקפת, גם של צעצוע",place:"שני חלונות או מרפסות שרואים אחד מהשני",people:"שניים",
- prep:"שוטים 2 ו-3 הם אותו פריים: פעם החלון ריק, ופעם השכן בו. ביניהם השכן נכנס לחלון. העיגולים של המשקפת נכנסים לסרט לבד.",
+ prep:"שוטים 2 ו-4 הם אותו פריים: פעם החלון ריק, ופעם השכן בו. החיתוך אליו באמצע מונע ג'אמפ קאט, ובזמן הזה השכן נכנס לחלון. העיגולים של המשקפת נכנסים לסרט לבד.",
  insp:["חלון אחורי","ב\"חלון אחורי\" של היצ'קוק (1954) הצלם מציץ על השכנים, עד שאחד מהם מסתכל בחזרה. כאן זה קורה אחרי חמש שניות."],
  shots:[{s:"מרפסת. הוא מרים משקפת ומחייך.",d:"קלוז אפ, המשקפת עולה לעיניים.",t:"חיוך של מי שבטוח שאף אחד לא רואה אותו."},
   {s:"במשקפת: החלון ממול. אין שם אף אחד.",d:"נקודת מבט במשקפת. העיגולים נוספים לבד.",t:"חלון ריק עם וילון. הטלפון על משהו יציב: לפריים הזה חוזרים בשוט הבא.",mask:"bino"},
+  {s:"הוא מוריד את המשקפת, מנגב, ומרים שוב.",d:"קלוז אפ כמו שוט 1.",t:"דאבל טייק: לא מאמין למה שלא ראה. מנגב את העדשה בחולצה, ומרים אותה מהר."},
   {s:"עכשיו השכן שם. עם משקפת. מסתכל עליו.",d:"אותו פריים כמו שוט 2.",t:"השכן כבר עומד בחלון, משקפת על העיניים, ולא זז. בלי לנופף ובלי לצחוק.",same:2,mask:"bino"}]},
-{id:"light",name:"אור",genre:"אימה",hook:"מדליקים את האור. כדאי שלא.",music:"suspense",fx:"ghost",durs:[3,2,3],
+{id:"light",name:"אור",genre:"אימה",hook:"מדליקים את האור. כדאי שלא.",music:"suspense",fx:"ghost",durs:[2,2,2,3],
  props:"מחבט בייסבול (או מטאטא), מתג אור או מנורה, סדין לבן",place:"חדר שאפשר להחשיך",people:"שניים: אחד משחק ומצלם, אחד בסדין",
- prep:"האור הוא הכלי: שוט 1 כמעט בחושך, ובשוט 2 האור נדלק בתוך הפריים. המנורה היא האור היחיד בחדר. ככה לומדים לעבוד עם פרקטיקלס.",
+ prep:"האור הוא הכלי: שוטים 1 ו-2 כמעט בחושך, ובשוט 3 האור נדלק בתוך הפריים. המנורה היא האור היחיד בחדר. ככה לומדים לעבוד עם פרקטיקלס.",
  insp:["מתג אחד","בסרט הקצר Lights Out של דייוויד סנדברג (2013) כל ההפחדה בנויה על מתג אחד ומנורה. אין שם אף אפקט."],
  shots:[{s:"חושך. רעש. הוא מרים מחבט בייסבול.",d:"קלוז אפ על הפנים והמחבט, כמעט בחושך.",t:"רק פס אור דק על העיניים, מדלת או מחלון. המחבט עולה לפריים ליד הפנים. את הרעש עושה מישהו מחוץ לפריים."},
+  {s:"מה הוא רואה: החדר בחושך.",d:"נקודת מבט שלו, סטטי.",t:"רק צלליות של רהיטים. הטלפון על משהו יציב: לפריים הזה חוזרים בשוט 4, כשהאור דולק."},
   {s:"יד אחת על המחבט, השנייה מדליקה את האור.",d:"קלוז אפ על המתג, המחבט בפריים.",t:"שתי שניות: יד, קליק, אור. האור נדלק בתוך השוט."},
-  {s:"רוח רפאים, ממש מול המצלמה.",d:"מדיום קרוב, מול העדשה.",t:"החדר מואר עכשיו. מי שבסדין כבר עומד מול העדשה ולא זז, וממלא את הפריים. מחבט לא עוזר מול רוח רפאים."}]},
+  {s:"רוח רפאים, ממש מול המצלמה.",d:"אותו פריים כמו שוט 2, עכשיו מואר.",same:2,t:"החדר מואר עכשיו. מי שבסדין כבר עומד מול העדשה ולא זז, וממלא את הפריים. מחבט לא עוזר מול רוח רפאים."}]},
 {id:"bait",off:true,name:"הפיתיון",genre:"קומדיה",hook:"נשארה גרב אחת. השנייה איפשהו בסל הכביסה.",music:"comedy",
  props:"סל כביסה מלא, מטאטא, חוט, אטב, גרב צבעונית, גרב קטנטנה של ילד או של בובה",place:"סלון או חדר שינה",people:"מספיק אדם אחד, עם משהו יציב לטלפון",
  prep:"קושרים מראש את האטב לחוט, ואת החוט למטאטא. לפני שוט 6 מורידים את הגרב מהאטב, בשקט. רק אתם יודעים.",
@@ -553,7 +561,7 @@ async function renderAudio(p,board){const sr=48000,OC=window.OfflineAudioContext
 
 /* ============ PUNCH SOUNDS: made here, no files and no licences ============
    every sound lands on the cut to shot 3 (T). kinds: sting, rain, ghost, heart, scratch */
-function makeFx(oc,bus,kind,c){const T=c.st[2],sr=oc.sampleRate,out=oc.createGain();out.gain.value=.9;out.connect(bus);
+function makeFx(oc,bus,kind,c){const T=c.st[c.n-1],sr=oc.sampleRate,out=oc.createGain();out.gain.value=.9;out.connect(bus);
   const noise=len=>{const b=oc.createBuffer(1,Math.ceil(sr*len),sr),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b};
   const nz=(t,len,type,f,q,pts)=>{const n=oc.createBufferSource(),fl=oc.createBiquadFilter(),g=oc.createGain();n.buffer=noise(len);fl.type=type;fl.frequency.value=f;fl.Q.value=q||.7;env(g,t,pts);n.connect(fl);fl.connect(g);g.connect(out);n.start(t);n.stop(t+len);return{n,fl,g}};
   const osc=(t,len,type,f0,f1,pts,lp)=>{const o=oc.createOscillator(),g=oc.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);if(f1)o.frequency.exponentialRampToValueAtTime(f1,t+len);env(g,t,pts);let x=o;if(lp){const fl=oc.createBiquadFilter();fl.type="lowpass";fl.frequency.value=lp;o.connect(fl);x=fl}x.connect(g);g.connect(out);o.start(t);o.stop(t+len);return o};
@@ -617,8 +625,8 @@ function vHome(){const l=myFilms(),x=l[0],n=x?done(x):0,many=l.length>1;view(`<d
   <div class="gbody"><h1 class="logo">DIRECTOR<em>LAB</em></h1><div class="tag">30 SECONDS. YOUR FILM.</div><p class="lead">שורה אחת. שוט אחד. <b>בסוף יש סרט.</b></p>
   ${x?`<button class="cta" ${many?'data-go="mine"':`data-open="${x.pid}"`}><span>${many?"הסרטים שלי":n<x.shots.length?"ממשיכים לצלם":"הסרט שלי"}<small>${many?l.length+" סרטים":esc(x.title)+(n<x.shots.length?` · ${n} מתוך ${x.shots.length} שוטים`:"")}</small></span></button>`:""}
   <button class="cta ${x?"line":""}" data-go="films">סרט חדש</button><div class="by"><span>by</span><img src="icons/alab-logo.png" alt="G.Z aLAB"></div></div>`,"gate")}
-function vFilms(){const card=f=>`<button class="film" data-film="${f.id}">${pic(ART[f.id][f.durs?2:0])}<span class="ct"><span class="pill">${f.genre}</span><b>${f.name}</b><small>${f.hook}</small></span></button>`;
-  view(`${topBar}<h1>איזה סרט מצלמים?</h1><p style="margin-top:6px">שישה שוטים של 5 שניות. בלי מילים ובלי עריכה.</p>${FILMS.filter(f=>!f.off&&!f.durs).map(card).join("")}<div class="pz"><h2>3 שוטים. פאנץ'.</h2><p>קלוז אפ, מה רואים, ומכה. 8 שניות לריל.</p></div>${FILMS.filter(f=>!f.off&&f.durs).map(card).join("")}`)}
+function vFilms(){const card=f=>`<button class="film" data-film="${f.id}">${pic(ART[f.id][f.durs?f.shots.length-1:0])}<span class="ct"><span class="pill">${f.genre}</span><b>${f.name}</b><small>${f.hook}</small></span></button>`;
+  view(`${topBar}<h1>איזה סרט מצלמים?</h1><p style="margin-top:6px">שישה שוטים של 5 שניות. בלי מילים ובלי עריכה.</p>${FILMS.filter(f=>!f.off&&!f.durs).map(card).join("")}<div class="pz"><h2>פאנץ'. 4 שוטים.</h2><p>קלוז אפ, מה רואים, ומכה. פחות מ-10 שניות, לריל.</p></div>${FILMS.filter(f=>!f.off&&f.durs).map(card).join("")}`)}
 function vMine(){view(`${topBar}<h1>הסרטים שלי</h1>${myFilms().map(p=>`<div class="mine"><button data-open="${p.pid}"><span class="pc">${thumb(p,0)}</span><span><b>${esc(p.title)}</b><small>${done(p)<p.shots.length?`${done(p)} מתוך ${p.shots.length} שוטים`:p.film?"הסרט מוכן":"מוכן להקרנה"}</small></span></button><button class="ib" data-del="${p.pid}" aria-label="מחיקת ${esc(p.title)}">${I.bin}</button></div>`).join("")}<button class="cta" data-go="films" style="margin-top:18px">סרט חדש</button>`)}
 function vScript(){const f=F[P.f],n=nextOf(P),all=n<0,c=clock(P),sec=P.shots.reduce((a,s,i)=>a+(s.has?c.d[i]:0),0);view(`${topBar}<div class="hd"><div><small>${f.genre}</small><h1>${esc(P.title)}</h1></div>${ring(P,sec)}</div>
   <div class="need"><div><b>צריך:</b> ${f.props}.</div><div><b>איפה:</b> ${f.place}.</div><div><b>מי:</b> ${f.people}.</div><div class="prep"><b>הסוד:</b> ${f.prep}</div></div>
@@ -736,7 +744,7 @@ $("#drawer").onclick=async e=>{const b=e.target.closest("[data-go]");if(!b)retur
   else if(g==="share"){try{if(navigator.share){await navigator.share({title:"DIRECTOR LAB",text:"שישה שוטים, 30 שניות, ובסוף יש סרט.",url:APP_URL});return}}catch(x){if(x&&x.name==="AbortError")return}try{await navigator.clipboard.writeText(APP_URL);toast("הקישור הועתק")}catch(x){toast(APP_URL,5000)}}
   else if(g==="install"){if(installEvt&&!isInstalled()){const p=installEvt;installEvt=null;p.prompt()}else installSheet()}
   else if(g==="update")checkUpdate();
-  else if(g==="about")info("אודות ופרטיות",`<p><b dir="ltr">DIRECTOR LAB</b>: בוחרים תסריט, מצלמים שישה שוטים של 5 שניות לפי הסדר, ויוצא סרט של 30 שניות. יש גם סרטוני פאנץ': 3 שוטים, 8 שניות. אין עריכה ואין חיתוך. שוט לא טוב? מצלמים אותו שוב.</p><p><b>פרטיות:</b> הצילומים נשמרים רק במכשיר. שום דבר לא נשלח לשרת. מצלמים רק מי שיודע ומסכים, וילדים של אחרים רק באישור ההורים.</p><p><b>מוזיקה:</b> "Constance", "Mischief Maker", "For the Fallen" מאת Kevin MacLeod (<span dir="ltr">incompetech.com</span>), ברישיון <span dir="ltr">Creative Commons: By Attribution 4.0</span>. הקטעים קוצרו, והקרדיט נכנס לבד לסוף הסרט. האפקטים בסרטוני הפאנץ' נוצרים באפליקציה עצמה.</p><p dir="ltr" style="text-align:right">© 2026 G.Z aLAB</p>`)};
+  else if(g==="about")info("אודות ופרטיות",`<p><b dir="ltr">DIRECTOR LAB</b>: בוחרים תסריט, מצלמים שישה שוטים של 5 שניות לפי הסדר, ויוצא סרט של 30 שניות. יש גם סרטוני פאנץ': 4 שוטים, פחות מ-10 שניות. אין עריכה ואין חיתוך. שוט לא טוב? מצלמים אותו שוב.</p><p><b>פרטיות:</b> הצילומים נשמרים רק במכשיר. שום דבר לא נשלח לשרת. מצלמים רק מי שיודע ומסכים, וילדים של אחרים רק באישור ההורים.</p><p><b>מוזיקה:</b> "Constance", "Mischief Maker", "For the Fallen" מאת Kevin MacLeod (<span dir="ltr">incompetech.com</span>), ברישיון <span dir="ltr">Creative Commons: By Attribution 4.0</span>. הקטעים קוצרו, והקרדיט נכנס לבד לסוף הסרט. האפקטים בסרטוני הפאנץ' נוצרים באפליקציה עצמה.</p><p dir="ltr" style="text-align:right">© 2026 G.Z aLAB</p>`)};
 function checkUpdate(){if(!navigator.onLine){toast("אין חיבור לאינטרנט.");return}toast("בודקים עדכון…");fetch("index.html?check="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=t.match(/const VERSION="([^"]+)"/);if(!m)throw 0;if(m[1]===VERSION){toast("זאת הגרסה הכי חדשה ("+VERSION+") ✓");return}toast("מעדכנים לגרסה "+m[1]+"… הצילומים נשמרים.",4000);const d=()=>setTimeout(()=>location.reload(),1200);navigator.serviceWorker?navigator.serviceWorker.getRegistration().then(g=>g&&g.update()).then(d,d):d()}).catch(()=>toast("לא הצלחתי לבדוק. מנסים שוב בעוד רגע."))}
 if("serviceWorker" in navigator&&/github\.io$/.test(location.hostname))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 
