@@ -108,7 +108,7 @@ main.gate{padding:0;display:flex;flex-direction:column;max-width:none}
 #stage{position:relative;background:#111;overflow:hidden;width:var(--sw,640px);height:var(--sh,360px);flex:none}
 #stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #stage video.mir{transform:scaleX(-1)}
-#ghost{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.42;pointer-events:none}
+#ghost{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.3;pointer-events:none}
 .shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(0,0,0,.5),transparent 24%,transparent 62%,rgba(0,0,0,.78))}
 #stage .fr{inset:12px}
 #cRec{position:absolute;top:24px;left:26px}
@@ -185,6 +185,8 @@ main.gate{padding:0;display:flex;flex-direction:column;max-width:none}
 .side{height:calc(var(--sh,360px) - 24px)}
 #cRec{top:28px;left:42px}#cNum{top:26px;right:42px}#cTxt{right:34px;bottom:24px}#cPic{left:30px;bottom:26px}
 body:has(#cam:not([hidden])) #toast{bottom:auto;top:calc(var(--st) + 62px)}
+
+#cGl{position:absolute;top:24px;left:40px;direction:rtl;font-weight:700;font-size:13px;padding:5px 10px;border-radius:999px;background:rgba(240,169,76,.92);color:#15110b}
 </style>
 </head>
 <body>
@@ -197,7 +199,7 @@ body:has(#cam:not([hidden])) #toast{bottom:auto;top:calc(var(--st) + 62px)}
 <div id="toast" role="status"></div>
 <div id="splash"><div class="logo">DIRECTOR<em style="font-style:normal;color:var(--a)">LAB</em></div><div class="tag">30 SECONDS. YOUR FILM.</div></div>
 <script>
-const VERSION="0.2.1",APP_DATE="14/12/2026";
+const VERSION="0.2.2",APP_DATE="14/12/2026";
 /* ============ STORYBOARD: every shot is drawn here, 1600×900, no pictures to load ============ */
 const A="#F0A94C",C="#FFF6EC",R="#E5392B",INK="#0B0D10",SKIN="#c98f63",SKIN2="#a56f49";
 const G=(x,y,s,g,r)=>`<g transform="translate(${x} ${y}) scale(${s})${r?` rotate(${r})`:""}">${g}</g>`;
@@ -490,15 +492,15 @@ const ROT='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="8" width
 const Cam={on:false,st:"",stream:null,facing:"environment",tok:0,
   open(i){this.on=true;this.i=i;this.take=null;const f=F[P.f],s=f.shots[i],el=$("#cam");el.hidden=false;document.body.style.overflow="hidden";wakeOn();
     const src=s.same&&P.shots[s.same-1],g=src&&src.still;if(src&&src.face)this.facing=src.face;
-    el.innerHTML=`<div id="stage"><video id="cv" playsinline muted autoplay></video>${g?`<img id="ghost" src="${g}" alt="">`:""}<div class="shade"></div><div class="fr"></div><span class="rec" id="cRec" hidden>REC</span><div id="cNum">שוט ${i+1} מתוך 6</div><div id="cPic">${pic(ART[P.f][i])}</div><div id="cTxt"><b>${s.s}</b><small>${s.d}</small></div><div id="cBig" hidden></div><div id="cMsg" hidden></div><div id="cRv" class="rv" hidden><button class="cta" id="keep">${P.shots[i].has?"להחליף":i===N-1?"יש לנו סרט":"מעולה, לשוט הבא"}</button><button class="cta line" id="redo">עוד טייק</button></div></div>
+    el.innerHTML=`<div id="stage"><video id="cv" playsinline muted autoplay></video>${g?`<img id="ghost" src="${g}" alt="">`:""}<div class="shade"></div><div class="fr"></div><span class="rec" id="cRec" hidden>REC</span>${g?`<span id="cGl">מנחה שקוף · שוט ${s.same}</span>`:""}<div id="cNum">שוט ${i+1} מתוך 6</div><div id="cPic">${pic(ART[P.f][i])}</div><div id="cTxt"><b>${s.s}</b><small>${s.d}</small></div><div id="cBig" hidden></div><div id="cMsg" hidden></div><div id="cRv" class="rv" hidden><button class="cta" id="keep">${P.shots[i].has?"להחליף":i===N-1?"יש לנו סרט":"מעולה, לשוט הבא"}</button><button class="cta line" id="redo">עוד טייק</button></div></div>
     <div class="side"><button class="ib" id="cX" aria-label="סגירת המצלמה">${I.x}</button><button id="shut" aria-label="צילום">${ring(P,"",i)}<i></i></button><div class="g">${g?`<button class="ib" id="cGh" aria-label="הצגת הפריים של שוט ${s.same}">${I.ghost}</button>`:`<button class="ib" id="cFl" aria-label="החלפת מצלמה">${I.flip}</button>`}<button class="ib" id="cTip" aria-label="טיפ">${I.tip}</button></div></div><div id="rot" hidden>${ROT}<h2>מסובבים את הטלפון לרוחב</h2><p>הסרט לרוחב, כמו בקולנוע.<br>המסך לא מסתובב? מבטלים את נעילת הסיבוב בטלפון.</p><button class="cta line" id="rotX" style="width:auto">חזרה לתסריט</button></div>`;
     $("#cX").onclick=$("#rotX").onclick=back;$("#shut").onclick=()=>this.tap();$("#redo").onclick=()=>this.again();$("#keep").onclick=()=>this.keep();
     $("#cTip").onclick=()=>{if(this.st==="ready")this.msg(`<h2>${s.s}</h2><p>${s.t}</p>`,"הבנתי")};
-    if(g){$("#cGh").onclick=e=>{const h=$("#ghost");h.hidden=!h.hidden;e.currentTarget.classList.toggle("off",h.hidden)};toast(`על המסך, שקוף: הפריים של שוט ${s.same}. מתאימים אליו.`,4200)}
+    if(g){$("#cGh").onclick=e=>{const h=$("#ghost");h.hidden=!h.hidden;$("#cGl").hidden=h.hidden;e.currentTarget.classList.toggle("off",h.hidden)};toast(`הכפול על המסך הוא מנחה: הפריים של שוט ${s.same}. הוא לא נכנס לסרט.`,4200)}
     else $("#cFl").onclick=()=>{if(this.st!=="ready")return;this.facing=this.facing==="user"?"environment":"user";this.start()};
     this.state("ready");this.layout();if(this.live()&&this.facing===this.was)this.attach();else this.start()},
   state(x){this.st=x;const el=$("#cam"),vis=(q,v)=>{const e=$(q);if(e)e.style.visibility=v?"":"hidden"};el.classList.toggle("going",x==="count"||x==="rec");$("#cRec").hidden=x!=="rec";$("#cRv").hidden=x!=="review";$("#cBig").hidden=x!=="count";
-    vis("#shut",x!=="review");vis("#cam .g",x==="ready");vis("#ghost",x==="ready");for(const q of ["#cPic","#cTxt"])$(q).hidden=x==="review";$("#shut").setAttribute("aria-label",x==="ready"?"צילום":"עצירה")},
+    vis("#shut",x!=="review");vis("#cam .g",x==="ready");vis("#ghost",x==="ready");vis("#cGl",x==="ready");for(const q of ["#cPic","#cTxt"])$(q).hidden=x==="review";$("#shut").setAttribute("aria-label",x==="ready"?"צילום":"עצירה")},
   layout(){if(!this.on)return;const el=$("#cam"),cs=getComputedStyle(el),w=innerWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-124,h=innerHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),H=Math.max(120,Math.min(h,w*9/16));el.style.setProperty("--sh",H+"px");el.style.setProperty("--sw",H*16/9+"px");
     const bad=coarse()&&innerHeight>innerWidth;$("#rot").hidden=!bad;if(bad&&(this.st==="count"||this.st==="rec"))this.cancel("הצילום נעצר: הטלפון הסתובב.")},
   msg(html,btn,fn){const m=$("#cMsg");m.hidden=false;m.innerHTML=html+`<button class="cta" style="width:auto;min-width:170px">${btn}</button>`;m.querySelector("button").onclick=()=>{m.hidden=true;fn&&fn()}},
